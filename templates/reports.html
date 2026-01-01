@@ -1,0 +1,134 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-5">
+  <h2 class="mb-4">Reports</h2>
+
+  <!-- Filters Section -->
+  <div class="card mb-4">
+    <div class="card-header bg-primary text-white">
+      Filters
+    </div>
+    <div class="card-body">
+      <form method="get">
+        <div class="row">
+          <div class="col-md-4 mb-3">
+            <label for="startDate" class="form-label">Start Date</label>
+            <input type="date" class="form-control" id="startDate" name="start_date">
+          </div>
+          <div class="col-md-4 mb-3">
+            <label for="endDate" class="form-label">End Date</label>
+            <input type="date" class="form-control" id="endDate" name="end_date">
+          </div>
+          <div class="col-md-4 mb-3">
+            <label for="wasteType" class="form-label">Waste Type</label>
+            <select id="wasteType" name="waste_type" class="form-select">
+              <option value="">All</option>
+              {% for type in waste_types %}
+                <option value="{{ type.id }}">{{ type.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-md-4 mb-3">
+            <label for="status" class="form-label">Status</label>
+            <select id="status" name="status" class="form-select">
+              <option value="">All</option>
+              <option value="pending">Pending</option>
+              <option value="scheduled">Scheduled</option>
+              <option value="completed">Completed</option>
+            </select>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary">Apply Filters</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Charts Section -->
+  <div class="row">
+    <div class="col-md-4">
+      <div class="card mb-4">
+        <div class="card-header bg-secondary text-white">
+          Waste Type Distribution
+        </div>
+        <div class="card-body">
+          <canvas id="pieChart"></canvas>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card mb-4">
+        <div class="card-header bg-secondary text-white">
+          Monthly Pickup Frequency
+        </div>
+        <div class="card-body">
+          <canvas id="barChart"></canvas>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card mb-4">
+        <div class="card-header bg-secondary text-white">
+          Growth in Requests
+        </div>
+        <div class="card-body">
+          <canvas id="lineChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Export Buttons -->
+  <div class="text-end">
+    <a href="{% url 'waste:download_report' 'csv' %}" class="btn btn-success me-2">Export to CSV</a>
+    <a href="{% url 'waste:download_report' 'pdf' %}" class="btn btn-secondary">Export to PDF</a>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  // Pie Chart
+  const pieCtx = document.getElementById('pieChart').getContext('2d');
+  new Chart(pieCtx, {
+    type: 'pie',
+    data: {
+      labels: {{ pie_labels|safe }},
+      datasets: [{
+        data: {{ pie_data|safe }},
+        backgroundColor: ['#007bff', '#28a745', '#ffc107', '#dc3545']
+      }]
+    }
+  });
+
+  // Bar Chart
+  const barCtx = document.getElementById('barChart').getContext('2d');
+  new Chart(barCtx, {
+    type: 'bar',
+    data: {
+      labels: {{ bar_labels|safe }},
+      datasets: [{
+        label: 'Monthly Pickup Frequency',
+        data: {{ bar_data|safe }},
+        backgroundColor: '#007bff'
+      }]
+    }
+  });
+
+  // Line Chart
+  const lineCtx = document.getElementById('lineChart').getContext('2d');
+  new Chart(lineCtx, {
+    type: 'line',
+    data: {
+      labels: {{ line_labels|safe }},
+      datasets: [{
+        label: 'Growth in Requests',
+        data: {{ line_data|safe }},
+        borderColor: '#28a745',
+        fill: false
+      }]
+    }
+  });
+</script>
+{% endblock %}

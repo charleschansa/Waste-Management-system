@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-5">
+  <h2 class="mb-4">Notifications</h2>
+
+  <!-- Resident View: My Notifications -->
+  {% if not user.is_staff %}
+  <div class="card mb-4">
+    <div class="card-header bg-primary text-white">
+      My Notifications
+    </div>
+    <div class="card-body">
+      {% if messages %}
+        <ul class="list-group">
+          {% for message in messages %}
+            <li class="list-group-item list-group-item-{{ message.tags }}">{{ message }}</li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p>No notifications available.</p>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Admin View: Send Notification -->
+  {% if user.is_staff %}
+  <div class="card">
+    <div class="card-header bg-secondary text-white">
+      Send Notification
+    </div>
+    <div class="card-body">
+      <form method="post">
+        {% csrf_token %}
+        <div class="mb-3">
+          <label for="recipient" class="form-label">Recipient</label>
+          <select id="recipient" name="recipient" class="form-select">
+            <option value="all">All Users</option>
+            {% for resident in residents %}
+              <option value="{{ resident.id }}">{{ resident.get_full_name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="mb-3">
+          <label for="message" class="form-label">Message</label>
+          <textarea id="message" name="message" class="form-control" rows="3" required></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Send Notification</button>
+      </form>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Driver View: Assigned Requests -->
+  {% if is_driver %}
+  <div class="card mb-4">
+    <div class="card-header bg-info text-white">
+      Assigned Requests
+    </div>
+    <div class="card-body">
+      {% if assigned_requests %}
+        <ul class="list-group">
+          {% for request in assigned_requests %}
+            <li class="list-group-item">
+              <strong>Request ID:</strong> {{ request.id }}<br>
+              <strong>Waste Type:</strong> {{ request.get_waste_type_display }}<br>
+              <strong>Pickup Date:</strong> {{ request.scheduled_date|date:"Y-m-d H:i" }}
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p>No assigned requests at the moment.</p>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

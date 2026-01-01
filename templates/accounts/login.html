@@ -1,0 +1,272 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block extra_head %}
+  <style>
+    .landing-hero {
+      position: relative;
+      background-image: linear-gradient(rgba(11, 52, 110, 0.6), rgba(7, 94, 84, 0.6)), url('https://images.unsplash.com/photo-1527515566511-5a77ff2046ad?auto=format&fit=crop&w=1650&q=80');
+      background-size: cover;
+      background-position: center;
+      color: #fff;
+      border-radius: 0 0 2rem 2rem;
+      padding: 2.5rem 0 5rem;
+    }
+    .landing-hero .overlay-content {
+      position: relative;
+      z-index: 2;
+    }
+    .landing-hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(24, 118, 210, 0.5), rgba(25, 135, 84, 0.6));
+      border-radius: 0 0 2rem 2rem;
+    }
+    .landing-hero .container {
+      position: relative;
+      z-index: 3;
+    }
+    .auth-card {
+      margin-top: 40px;
+    }
+    .nav-pills .nav-link {
+      font-weight: 600;
+      color: #1d3557;
+      border-radius: 999px;
+      padding: 0.55rem 1rem;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    .nav-pills .nav-link.active {
+      background-color: #198754;
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(25, 135, 84, 0.25);
+    }
+    .auth-card .card {
+      border-radius: 1.5rem;
+    }
+    .auth-card .card-body {
+      padding: 2rem 2.25rem;
+    }
+    .auth-card form .btn {
+      border-radius: 999px;
+    }
+    .auth-card small a {
+      color: #0d6efd;
+    }
+    .btn-success.btn-ghost {
+      background-color: rgba(25, 135, 84, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      color: #ffffff;
+    }
+    .btn-success.btn-ghost:hover,
+    .btn-success.btn-ghost:focus {
+      background-color: rgba(25, 135, 84, 0.35);
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.65);
+    }
+    .btn-success.btn-ghost:disabled {
+      opacity: 0.6;
+      color: #ffffff;
+    }
+    @media (max-width: 991px) {
+      .auth-card {
+        margin-top: 24px;
+      }
+    }
+    @media (max-width: 575px) {
+      .landing-hero {
+        border-radius: 0 0 1.5rem 1.5rem;
+      }
+      .auth-card .card-body {
+        padding: 1.5rem;
+      }
+    }
+  </style>
+{% endblock %}
+
+{% block content %}
+  <section class="landing-hero py-5">
+    <div class="container overlay-content">
+      <div class="row align-items-center justify-content-center text-center text-lg-start g-4">
+        <div class="col-lg-8 col-xl-7">
+          <h1 class="display-5 fw-semibold mb-3">Smart Waste Management for Lundazi District</h1>
+          <p class="lead mb-4">Streamline pickups, monitor fleet mobility, and deliver cleaner streets with a unified digital command center.</p>
+          <div class="d-flex flex-wrap gap-3 justify-content-center justify-content-lg-start">
+            <a class="btn btn-success" href="#auth-card">Access your account</a>
+            <button type="button" class="btn btn-success btn-ghost" data-switch-tab="register">New here? Create an account</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="container auth-card" id="auth-card">
+    <div class="row justify-content-center">
+      <div class="col-xl-5 col-lg-6 col-md-8">
+        <div class="card shadow-lg border-0">
+          <div class="card-body">
+            <div class="text-center mb-4">
+             
+              <h3 class="mt-2 mb-0">Waste Management Portal</h3>
+              
+            </div>
+            <ul class="nav nav-pills nav-justified mb-4" id="auth-tabs" role="tablist">
+              <li class="nav-item" role="presentation">
+                <button class="nav-link {% if active_tab != 'register' %}active{% endif %}" id="login-tab" data-bs-toggle="pill" data-bs-target="#login-pane" type="button" role="tab" aria-controls="login-pane" aria-selected="{% if active_tab != 'register' %}true{% else %}false{% endif %}">Login</button>
+              </li>
+              <li class="nav-item" role="presentation">
+                <button class="nav-link {% if active_tab == 'register' %}active{% endif %}" id="register-tab" data-bs-toggle="pill" data-bs-target="#register-pane" type="button" role="tab" aria-controls="register-pane" aria-selected="{% if active_tab == 'register' %}true{% else %}false{% endif %}">Register</button>
+              </li>
+            </ul>
+
+            <div class="tab-content" id="auth-tabContent">
+              <div class="tab-pane fade {% if active_tab != 'register' %}show active{% endif %}" id="login-pane" role="tabpanel" aria-labelledby="login-tab">
+                <h4 class="h5 mb-3">Sign in to continue</h4>
+                <form method="post" action="{% url 'accounts:login' %}" novalidate>
+                  {% csrf_token %}
+                  <input type="hidden" name="form_type" value="login">
+                  {{ login_form|crispy }}
+                  <button class="btn btn-success w-100 mt-2" type="submit">Sign in</button>
+                  <small class="d-block text-center mt-3 text-muted">Need an account? <a href="#" data-switch-tab="register">Switch to register</a></small>
+                </form>
+              </div>
+
+              <div class="tab-pane fade {% if active_tab == 'register' %}show active{% endif %}" id="register-pane" role="tabpanel" aria-labelledby="register-tab">
+                <h4 class="h5 mb-3">Create your account</h4>
+                <ul class="pagination pagination-sm justify-content-center mb-3 step-pagination">
+                  <li class="page-item active" data-step="1"><button type="button" class="page-link">1</button></li>
+                  <li class="page-item" data-step="2"><button type="button" class="page-link">2</button></li>
+                </ul>
+                <form method="post" action="{% url 'accounts:login' %}" novalidate id="register-form">
+                  {% csrf_token %}
+                  <input type="hidden" name="form_type" value="register">
+                  <div class="accordion mb-3" id="register-accordion">
+                    <div class="accordion-item step-pane" data-step="1">
+                      <h2 class="accordion-header" id="headingOne">
+                        <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
+                          Step 1 · Account details
+                        </button>
+                      </h2>
+                      <div id="collapseOne" class="accordion-collapse collapse show" aria-labelledby="headingOne" data-bs-parent="#register-accordion">
+                        <div class="accordion-body">
+                          {{ register_form.username|as_crispy_field }}
+                          {{ register_form.email|as_crispy_field }}
+                          {{ register_form.role_selection|as_crispy_field }}
+                        </div>
+                      </div>
+                    </div>
+                    <div class="accordion-item step-pane" data-step="2">
+                      <h2 class="accordion-header" id="headingTwo">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
+                          Step 2 · Security
+                        </button>
+                      </h2>
+                      <div id="collapseTwo" class="accordion-collapse collapse" aria-labelledby="headingTwo" data-bs-parent="#register-accordion">
+                        <div class="accordion-body">
+                          {{ register_form.password1|as_crispy_field }}
+                          {{ register_form.password2|as_crispy_field }}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="d-flex justify-content-between">
+                    <button type="button" class="btn btn-success btn-ghost" id="register-prev" disabled>Back</button>
+                    <button type="button" class="btn btn-success" id="register-next">Next</button>
+                    <button class="btn btn-success d-none" id="register-submit" type="submit">Create account</button>
+                  </div>
+                  <small class="d-block text-center mt-3 text-muted">Already registered? <a href="#" data-switch-tab="login">Back to login</a></small>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}
+
+{% block extra_scripts %}
+  <script>
+    (function () {
+      const tabTrigger = (target) => {
+        const tabEl = document.querySelector(target === 'register' ? '#register-tab' : '#login-tab');
+        if (!tabEl) {
+          return;
+        }
+        const tab = new bootstrap.Tab(tabEl);
+        tab.show();
+        const tabPane = document.querySelector(target === 'register' ? '#register-pane' : '#login-pane');
+        if (tabPane) {
+          tabPane.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      };
+
+      document.querySelectorAll('[data-switch-tab]').forEach((trigger) => {
+        trigger.addEventListener('click', (event) => {
+          event.preventDefault();
+          const target = trigger.getAttribute('data-switch-tab');
+          tabTrigger(target);
+        });
+      });
+
+      const activeTab = '{{ active_tab }}';
+      if (activeTab === 'register') {
+        tabTrigger('register');
+      }
+
+      const registerForm = document.getElementById('register-form');
+      if (!registerForm) {
+        return;
+      }
+
+      const totalSteps = 2;
+      let currentStep = activeTab === 'register' ? 1 : 1;
+      const prevBtn = document.getElementById('register-prev');
+      const nextBtn = document.getElementById('register-next');
+      const submitBtn = document.getElementById('register-submit');
+      const paginationItems = Array.from(document.querySelectorAll('.step-pagination .page-item'));
+
+      const openStep = (step) => {
+        currentStep = step;
+        paginationItems.forEach((item) => {
+          item.classList.toggle('active', Number(item.getAttribute('data-step')) === step);
+        });
+
+        document.querySelectorAll('#register-accordion .accordion-collapse').forEach((section) => {
+          const collapse = bootstrap.Collapse.getOrCreateInstance(section, { toggle: false });
+          if (Number(section.parentElement.getAttribute('data-step')) === step) {
+            collapse.show();
+          } else {
+            collapse.hide();
+          }
+        });
+
+        prevBtn.disabled = step === 1;
+        nextBtn.classList.toggle('d-none', step === totalSteps);
+        submitBtn.classList.toggle('d-none', step !== totalSteps);
+      };
+
+      prevBtn?.addEventListener('click', () => {
+        if (currentStep > 1) {
+          openStep(currentStep - 1);
+        }
+      });
+
+      nextBtn?.addEventListener('click', () => {
+        if (currentStep < totalSteps) {
+          openStep(currentStep + 1);
+        }
+      });
+
+      paginationItems.forEach((item) => {
+        item.addEventListener('click', () => {
+          const step = Number(item.getAttribute('data-step'));
+          openStep(step);
+        });
+      });
+
+      openStep(activeTab === 'register' ? 1 : 1);
+    })();
+  </script>
+{% endblock %}

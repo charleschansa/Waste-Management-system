@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+
+{% block content %}
+  <div class="row justify-content-center">
+    <div class="col-xl-7 col-lg-8">
+      <div class="card shadow-sm border-0">
+        <div class="card-header bg-white border-0 py-3">
+          <h2 class="h4 mb-0">Dispatch Request #{{ waste_request.id }}</h2>
+          <p class="text-muted mb-0">Assign a driver and vehicle, then push the job live.</p>
+        </div>
+        <div class="card-body">
+          <dl class="row small text-muted mb-4">
+            <dt class="col-sm-4">Location</dt>
+            <dd class="col-sm-8">{{ waste_request.location }}</dd>
+            <dt class="col-sm-4">Waste Type</dt>
+            <dd class="col-sm-8">{{ waste_request.get_waste_type_display }}</dd>
+            <dt class="col-sm-4">Requested By</dt>
+            <dd class="col-sm-8">{{ waste_request.user.get_full_name|default:waste_request.user.username }}</dd>
+          </dl>
+
+          {% if form.non_field_errors %}
+            <div class="alert alert-danger">
+              {% for error in form.non_field_errors %}
+                <div>{{ error }}</div>
+              {% endfor %}
+            </div>
+          {% endif %}
+
+          <form method="post">
+            {% csrf_token %}
+            <div class="mb-3">
+              <label class="form-label" for="id_driver">Driver</label>
+              {{ form.driver }}
+              {% if form.driver.errors %}
+                <div class="text-danger small mt-1">{{ form.driver.errors|join:', ' }}</div>
+              {% endif %}
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label" for="id_vehicle">Vehicle (optional)</label>
+              {{ form.vehicle }}
+              {% if form.vehicle.errors %}
+                <div class="text-danger small mt-1">{{ form.vehicle.errors|join:', ' }}</div>
+              {% endif %}
+            </div>
+
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label" for="id_scheduled_date">Pickup Date</label>
+                {{ form.scheduled_date }}
+                {% if form.scheduled_date.errors %}
+                  <div class="text-danger small mt-1">{{ form.scheduled_date.errors|join:', ' }}</div>
+                {% endif %}
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="id_status">Initial Status</label>
+                {{ form.status }}
+                {% if form.status.errors %}
+                  <div class="text-danger small mt-1">{{ form.status.errors|join:', ' }}</div>
+                {% endif %}
+              </div>
+            </div>
+
+            <div class="form-check form-switch my-4">
+              {{ form.notify_driver }}
+              <label class="form-check-label" for="id_notify_driver">Send assignment email to driver</label>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center">
+              <a class="btn btn-outline-secondary" href="{% url 'waste:admin_requests' %}">Cancel</a>
+              <button type="submit" class="btn btn-primary">Save Assignment</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

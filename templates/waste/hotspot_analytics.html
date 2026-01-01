@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+
+{% block extra_head %}
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha512-sA+e2l9Q0x61bvyzYDs2fzGEylh4G6dkprdFM5lTyBC0bY4Z1cdq9VHtV6nRvWmvMRGsiE232z1FMvx6bM6QFw==" crossorigin="" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
+  <style>
+    #hotspot-map {
+      height: 460px;
+      border-radius: 1rem;
+      overflow: hidden;
+    }
+  </style>
+{% endblock %}
+
+{% block content %}
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+    <div>
+      <h2 class="h3 mb-1">Pickup Hotspots</h2>
+      <p class="text-muted mb-0">Clustered map with weekly request aggregates to plan proactive collections.</p>
+    </div>
+    <a class="btn btn-outline-secondary" href="{% url 'waste:admin_requests' %}">
+      <i class="fas fa-arrow-left me-2" aria-hidden="true"></i>Back to fleet board
+    </a>
+  </div>
+
+  <div class="row g-4 mb-4">
+    <div class="col-lg-8">
+      <div class="card shadow-sm border-0">
+        <div class="card-header bg-white border-0 py-3 d-flex justify-content-between align-items-center">
+          <h5 class="mb-0">Clustered Map</h5>
+          <span class="badge bg-primary">{{ total_points }} data points</span>
+        </div>
+        <div class="card-body p-0">
+          {% if has_map_points %}
+            <div id="hotspot-map"></div>
+          {% else %}
+            <div class="p-4 text-muted">No geocoded pickups yet. Start capturing latitude/longitude to unlock hotspot insights.</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="card shadow-sm border-0 h-100">
+        <div class="card-header bg-white border-0 py-3">
+          <h5 class="mb-0">Top Zones</h5>
+        </div>
+        <div class="card-body">
+          {% if top_zones %}
+            <ol class="list-group list-group-numbered list-group-flush">
+              {% for zone in top_zones %}
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                  <span>{{ zone.zone }}</span>
+                  <span class="badge bg-primary rounded-pill">{{ zone.total }}</span>
+                </li>
+              {% endfor %}
+            </ol>
+          {% else %}
+            <p class="text-muted mb-0">Not enough data yet to rank hotspots.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card shadow-sm border-0">
+    <div class="card-header bg-white border-0 py-3">
+      <h5 class="mb-0">Weekly Zone Activity</h5>
+      <p class="text-muted small mb-0">Grouped by 2-decimal geo grid (~1km). Use this to schedule targeted collections.</p>
+    </div>
+    <div class="card-body">
+      {% if weekly_stats %}
+        <div class="table-responsive">
+          <table class="table align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th scope="col">Week Starting</th>
+                <th scope="col">Zone (lat, lng)</th>
+                <th scope="col">Requests</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for item in weekly_stats %}
+                <tr>
+                  <td>{{ item.week }}</td>
+                  <td>{{ item.zone }}</td>
+                  <td>{{ item.total }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="text-muted mb-0">Once GPS data starts flowing, we will surface weekly hotspot metrics here.</p>
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}
+
+{% block extra_scripts %}
+  {% if has_map_points %}
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha512-kodZ6V0YtARiG7n2AFD+a83H8XTur2qxGn8pY/+bexdFv+xo5jBqFaUG2RgxN6E466+vWXTfFRrMZ8syyXcKQA==" crossorigin=""></script>
+    <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+    <script>
+      (function() {
+        const dataset = {{ map_points_json|safe }};
+        const center = {{ default_center_json|safe }};
+        const map = L.map('hotspot-map').setView([center.lat, center.lng], center.zoom);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          maxZoom: 18,
+          attribution: '&copy; OpenStreetMap contributors'
+        }).addTo(map);
+
+        const cluster = L.markerClusterGroup();
+        dataset.forEach(function(point) {
+          const marker = L.marker([point.lat, point.lng]);
+          const popup = `
+            <div>
+              <strong>Request #${point.id}</strong><br/>
+              Status: ${point.status}<br/>
+              Category: ${point.category}<br/>
+              Week: ${point.week}<br/>
+              Logged: ${point.created_at}
+            </div>
+          `;
+          marker.bindPopup(popup);
+          cluster.addLayer(marker);
+        });
+        map.addLayer(cluster);
+      })();
+    </script>
+  {% endif %}
+{% endblock %}

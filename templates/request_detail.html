@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-5">
+  <h2 class="mb-4">Request Details</h2>
+
+  <!-- Request Information -->
+  <div class="card mb-4">
+    <div class="card-header bg-primary text-white">
+      Request Information
+    </div>
+    <div class="card-body">
+      <p><strong>User:</strong> {{ request.user.get_full_name }}</p>
+      <p><strong>Email:</strong> {{ request.user.email }}</p>
+      <p><strong>Waste Category:</strong> {{ request.get_waste_type_display }}</p>
+      <p><strong>Date Created:</strong> {{ request.created_at|date:"Y-m-d H:i" }}</p>
+      <p><strong>Current Status:</strong> <span class="badge {% if request.status == 'pending' %}bg-warning{% elif request.status == 'scheduled' %}bg-info{% else %}bg-success{% endif %}">{{ request.get_status_display }}</span></p>
+      <p><strong>Pickup Schedule:</strong> {{ request.scheduled_date|date:"Y-m-d H:i" }}</p>
+    </div>
+  </div>
+
+  <!-- Admin Actions -->
+  {% if user.is_staff %}
+  <div class="card">
+    <div class="card-header bg-secondary text-white">
+      Admin Actions
+    </div>
+    <div class="card-body">
+      <form method="post" class="mb-3">
+        {% csrf_token %}
+        <div class="mb-3">
+          <label for="scheduleDate" class="form-label">Update Pickup Schedule</label>
+          <input type="datetime-local" class="form-control" id="scheduleDate" name="scheduled_date" value="{{ request.scheduled_date|date:'Y-m-d\TH:i' }}">
+        </div>
+        <button type="submit" class="btn btn-primary">Update Schedule</button>
+      </form>
+
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="mark_completed" value="true">
+        <button type="submit" class="btn btn-success">Mark as Completed</button>
+      </form>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

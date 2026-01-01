@@ -1,0 +1,145 @@
+{% extends 'base.html' %}
+
+{% block content %}
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+    <div>
+      <h2 class="h3 mb-1">Fleet Dispatch Board</h2>
+      <p class="text-muted mb-0">Assign drivers, monitor live jobs, and respond to exceptions in real time.</p>
+    </div>
+    <div class="d-flex gap-2">
+      <a class="btn btn-outline-primary" href="{% url 'waste:hotspot_analytics' %}">
+        <i class="fas fa-fire me-2" aria-hidden="true"></i>Hotspot Analytics
+      </a>
+      <a class="btn btn-outline-secondary" href="{% url 'waste:pickup_map' %}">
+        <i class="fas fa-map-marked-alt me-2" aria-hidden="true"></i>Live Map
+      </a>
+    </div>
+  </div>
+
+  {% if status_summary %}
+    <div class="row g-3 mb-4">
+      {% for bucket in status_summary %}
+        <div class="col-sm-6 col-lg-3">
+          <div class="card shadow-sm border-0 h-100">
+            <div class="card-body">
+              <span class="text-muted text-uppercase small">{{ bucket.label }}</span>
+              <p class="display-6 fw-semibold mb-0">{{ bucket.total }}</p>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <form method="get" class="card card-body shadow-sm border-0 mb-4">
+    <div class="row g-3 align-items-end">
+      <div class="col-md-4">
+        <label class="form-label" for="filter-waste-type">Waste Type</label>
+        <select id="filter-waste-type" name="waste_type" class="form-select">
+          <option value="">All Waste Types</option>
+          {% for value, label in [('organic','Organic'),('recyclable','Recyclable'),('plastic','Plastic'),('glass','Glass'),('paper','Paper'),('hazardous','Hazardous'),('other','Other')] %}
+            <option value="{{ value }}" {% if waste_type_filter_value == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label" for="filter-status">Status</label>
+        <select id="filter-status" name="status" class="form-select">
+          <option value="">All Statuses</option>
+          {% for value, label in [('pending','Pending'),('scheduled','Scheduled'),('en_route','En Route'),('missed','Missed'),('completed','Completed'),('cancelled','Cancelled')] %}
+            <option value="{{ value }}" {% if status_filter_value == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-4 d-flex gap-2">
+        <button type="submit" class="btn btn-primary flex-grow-1">Apply Filters</button>
+        <a class="btn btn-outline-secondary" href="{% url 'waste:admin_requests' %}">Reset</a>
+      </div>
+    </div>
+  </form>
+
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead class="table-light">
+        <tr>
+          <th scope="col">Request</th>
+          <th scope="col">Resident</th>
+          <th scope="col">Driver</th>
+          <th scope="col">Vehicle</th>
+          <th scope="col">Waste</th>
+          <th scope="col">Status</th>
+          <th scope="col">Pickup Date</th>
+          <th scope="col" class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for request in requests %}
+          <tr>
+            <td>
+              <div class="fw-semibold">#{{ request.id }}</div>
+              <div class="small text-muted">{{ request.location }}</div>
+            </td>
+            <td>{{ request.user.get_full_name|default:request.user.username }}</td>
+            <td>
+              {% if request.driver %}
+                {{ request.driver.get_full_name|default:request.driver.username }}
+              {% else %}
+                <span class="badge bg-warning text-dark">Unassigned</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if request.vehicle %}
+                {{ request.vehicle.name }}
+              {% else %}
+                <span class="text-muted">—</span>
+              {% endif %}
+            </td>
+            <td>{{ request.get_waste_type_display }}</td>
+            <td>
+              <span class="badge {% if request.status == 'completed' %}bg-success{% elif request.status == 'en_route' %}bg-info text-dark{% elif request.status == 'missed' %}bg-danger{% elif request.status == 'scheduled' %}bg-primary{% else %}bg-warning text-dark{% endif %}">
+                {{ request.get_status_display }}
+              </span>
+            </td>
+            <td>
+              {% if request.scheduled_date %}
+                {{ request.scheduled_date|date:"M d, Y" }}
+              {% else %}
+                <span class="text-muted">TBD</span>
+              {% endif %}
+            </td>
+            <td class="text-end">
+              <div class="btn-group">
+                <a class="btn btn-sm btn-outline-secondary" href="{% url 'waste:assign_driver' request.id %}">Assign</a>
+                <a class="btn btn-sm btn-outline-primary" href="{% url 'waste:schedule_request' request.id %}">Schedule</a>
+              </div>
+              <div class="btn-group mt-2">
+                {% if request.status != 'en_route' %}
+                  <form class="d-inline" method="post" action="{% url 'waste:update_request_status' request.id 'en_route' %}">
+                    {% csrf_token %}
+                    <button class="btn btn-sm btn-outline-info" type="submit">Mark En Route</button>
+                  </form>
+                {% endif %}
+                {% if request.status not in ['completed', 'missed'] %}
+                  <form class="d-inline" method="post" action="{% url 'waste:update_request_status' request.id 'missed' %}">
+                    {% csrf_token %}
+                    <button class="btn btn-sm btn-outline-danger" type="submit">Missed</button>
+                  </form>
+                {% endif %}
+                {% if request.status != 'completed' %}
+                  <form class="d-inline" method="post" action="{% url 'waste:update_request_status' request.id 'completed' %}">
+                    {% csrf_token %}
+                    <button class="btn btn-sm btn-outline-success" type="submit">Complete</button>
+                  </form>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="8" class="text-center text-muted py-4">No requests match the current filters.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}

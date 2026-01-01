@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-5">
+  <h2 class="mb-4">Manage Waste Categories</h2>
+
+  <!-- Table to display waste categories -->
+  <table class="table table-striped table-hover">
+    <thead class="table-dark">
+      <tr>
+        <th>Waste Type Name</th>
+        <th>Description</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for category in categories %}
+        <tr>
+          <td>{{ category.name }}</td>
+          <td>{{ category.description }}</td>
+          <td>
+            <button class="btn btn-sm btn-warning" data-bs-toggle="modal" data-bs-target="#editCategoryModal" data-category-id="{{ category.id }}" data-category-name="{{ category.name }}" data-category-description="{{ category.description }}">Edit</button>
+            <button class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#deleteCategoryModal" data-category-id="{{ category.id }}">Delete</button>
+          </td>
+        </tr>
+      {% empty %}
+        <tr>
+          <td colspan="3" class="text-center">No categories found.</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <!-- Form to add new category -->
+  <div class="mt-5">
+    <h4>Add New Category</h4>
+    <form method="post" class="p-4 border rounded shadow-sm bg-light">
+      {% csrf_token %}
+      <div class="mb-3">
+        <label for="categoryName" class="form-label">Waste Type Name</label>
+        <input type="text" class="form-control" id="categoryName" name="name" required>
+      </div>
+      <div class="mb-3">
+        <label for="categoryDescription" class="form-label">Description</label>
+        <textarea class="form-control" id="categoryDescription" name="description" rows="3" required></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary">Add Category</button>
+    </form>
+  </div>
+</div>
+
+<!-- Edit Category Modal -->
+<div class="modal fade" id="editCategoryModal" tabindex="-1" aria-labelledby="editCategoryModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="editCategoryModalLabel">Edit Category</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form method="post">
+        {% csrf_token %}
+        <div class="modal-body">
+          <input type="hidden" id="editCategoryId" name="id">
+          <div class="mb-3">
+            <label for="editCategoryName" class="form-label">Waste Type Name</label>
+            <input type="text" class="form-control" id="editCategoryName" name="name" required>
+          </div>
+          <div class="mb-3">
+            <label for="editCategoryDescription" class="form-label">Description</label>
+            <textarea class="form-control" id="editCategoryDescription" name="description" rows="3" required></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Category Modal -->
+<div class="modal fade" id="deleteCategoryModal" tabindex="-1" aria-labelledby="deleteCategoryModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="deleteCategoryModalLabel">Delete Category</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form method="post">
+        {% csrf_token %}
+        <div class="modal-body">
+          <p>Are you sure you want to delete this category?</p>
+          <input type="hidden" id="deleteCategoryId" name="id">
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+          <button type="submit" class="btn btn-danger">Delete</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Populate Edit Modal with category data
+  const editCategoryModal = document.getElementById('editCategoryModal');
+  editCategoryModal.addEventListener('show.bs.modal', function (event) {
+    const button = event.relatedTarget;
+    const categoryId = button.getAttribute('data-category-id');
+    const categoryName = button.getAttribute('data-category-name');
+    const categoryDescription = button.getAttribute('data-category-description');
+
+    document.getElementById('editCategoryId').value = categoryId;
+    document.getElementById('editCategoryName').value = categoryName;
+    document.getElementById('editCategoryDescription').value = categoryDescription;
+  });
+
+  // Populate Delete Modal with category ID
+  const deleteCategoryModal = document.getElementById('deleteCategoryModal');
+  deleteCategoryModal.addEventListener('show.bs.modal', function (event) {
+    const button = event.relatedTarget;
+    const categoryId = button.getAttribute('data-category-id');
+
+    document.getElementById('deleteCategoryId').value = categoryId;
+  });
+</script>
+{% endblock %}

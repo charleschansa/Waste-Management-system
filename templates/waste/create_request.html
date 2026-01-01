@@ -1,0 +1,218 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block extra_head %}
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.css" />
+  <style>
+    .request-shell {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+    .request-shell .card {
+      border: none;
+      border-radius: 1rem;
+      box-shadow: 0 28px 60px -32px rgba(15, 23, 42, 0.25);
+    }
+    .request-shell label.form-label {
+      font-weight: 600;
+      color: #1f2937;
+    }
+    .request-shell .form-control,
+    .request-shell .form-select {
+      border-radius: 0.75rem;
+      border-color: rgba(148, 163, 184, 0.35);
+      box-shadow: none;
+    }
+    .request-shell .form-control:focus,
+    .request-shell .form-select:focus {
+      border-color: rgba(13, 110, 253, 0.4);
+      box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.15);
+    }
+    .inline-map-card {
+      background: #ffffff;
+      border-radius: 1rem;
+      box-shadow: 0 18px 36px -28px rgba(15, 23, 42, 0.45);
+    }
+    .inline-map-card .card-body {
+      padding: 1.5rem;
+    }
+    .inline-map-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .inline-map-toolbar .btn {
+      white-space: nowrap;
+    }
+    .inline-map-canvas {
+      min-height: 320px;
+      border-radius: 0.85rem;
+      overflow: hidden;
+    }
+    .leaflet-control-geocoder {
+      box-shadow: 0 10px 25px -20px rgba(15, 23, 42, 0.6);
+      border-radius: 0.75rem;
+      overflow: hidden;
+    }
+    .leaflet-control-geocoder:not(.leaflet-control-geocoder-expanded) {
+      width: 240px;
+    }
+    .leaflet-control-geocoder-expanded {
+      width: min(360px, 90vw);
+    }
+    @media (max-width: 768px) {
+      .inline-map-card .card-body {
+        padding: 1.25rem;
+      }
+      .inline-map-canvas {
+        min-height: 280px;
+      }
+    }
+    @media (max-width: 576px) {
+      .inline-map-toolbar {
+        width: 100%;
+      }
+      .inline-map-canvas {
+        min-height: 240px;
+      }
+    }
+  </style>
+{% endblock %}
+
+{% block content %}
+  <div class="container py-5 request-shell">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center align-items-start gap-3 mb-4">
+      <div>
+        <h1 class="h3 fw-semibold mb-1">Submit Waste Pickup Request</h1>
+        <p class="text-muted mb-0">Share the details, attach supporting photos, and drop a precise pickup pin.</p>
+      </div>
+      <a class="btn btn-outline-secondary" href="{% url 'dashboard:home' %}"><i class="fas fa-arrow-left me-2"></i>Back to dashboard</a>
+    </div>
+    <div class="card">
+      <div class="card-body p-4">
+        {% if form.non_field_errors %}
+          <div class="alert alert-danger" role="alert">
+            {% for error in form.non_field_errors %}
+              <div>{{ error }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+        <form id="requestForm" method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+          <div class="row g-4">
+            <div class="col-md-6">
+              <label class="form-label"><i class="fas fa-dumpster me-2 text-success"></i>Waste Type</label>
+              {{ form.waste_type }}
+              {% if form.waste_type.errors %}
+                <div class="invalid-feedback d-block">{{ form.waste_type.errors|join:' ' }}</div>
+              {% endif %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label"><i class="fas fa-trash-alt me-2 text-success"></i>Waste Category</label>
+              {{ form.category }}
+              {% if form.category.errors %}
+                <div class="invalid-feedback d-block">{{ form.category.errors|join:' ' }}</div>
+              {% endif %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label"><i class="fas fa-balance-scale me-2 text-success"></i>Quantity</label>
+              {{ form.quantity }}
+              {% if form.quantity.errors %}
+                <div class="invalid-feedback d-block">{{ form.quantity.errors|join:' ' }}</div>
+              {% endif %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label"><i class="fas fa-weight-hanging me-2 text-success"></i>Unit</label>
+              {{ form.quantity_unit }}
+              {% if form.quantity_unit.errors %}
+                <div class="invalid-feedback d-block">{{ form.quantity_unit.errors|join:' ' }}</div>
+              {% endif %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label"><i class="fas fa-calendar-day me-2 text-success"></i>Preferred Date</label>
+              {{ form.scheduled_date }}
+              {% if form.scheduled_date.errors %}
+                <div class="invalid-feedback d-block">{{ form.scheduled_date.errors|join:' ' }}</div>
+              {% endif %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label"><i class="fas fa-clock me-2 text-success"></i>Preferred Time</label>
+              {{ form.preferred_time }}
+              {% if form.preferred_time.errors %}
+                <div class="invalid-feedback d-block">{{ form.preferred_time.errors|join:' ' }}</div>
+              {% endif %}
+            </div>
+            <div class="col-12">
+              <label class="form-label"><i class="fas fa-align-left me-2 text-success"></i>Description</label>
+              {{ form.details }}
+              {% if form.details.errors %}
+                <div class="invalid-feedback d-block">{{ form.details.errors|join:' ' }}</div>
+              {% endif %}
+            </div>
+            <div class="col-lg-6">
+              <label class="form-label"><i class="fas fa-map-marker-alt me-2 text-success"></i>Pickup Location</label>
+              {{ form.location }}
+              <small class="text-muted">Enter an address or description, then fine-tune the location on the map.</small>
+              {% if form.location.errors %}
+                <div class="invalid-feedback d-block">{{ form.location.errors|join:' ' }}</div>
+              {% endif %}
+            </div>
+            <div class="col-lg-6">
+              <label class="form-label"><i class="fas fa-image me-2 text-success"></i>Photo Upload</label>
+              {{ form.photo }}
+              <small class="text-muted">Optional: provide supporting images for the pickup area.</small>
+              {% if form.photo.errors %}
+                <div class="invalid-feedback d-block">{{ form.photo.errors|join:' ' }}</div>
+              {% endif %}
+            </div>
+            <div class="col-12">
+              <div class="inline-map-card card border-0 shadow-sm">
+                <div class="card-body">
+                  <div class="d-flex flex-column flex-lg-row align-items-lg-center align-items-start justify-content-between gap-3 mb-3">
+                    <div>
+                      <h5 class="mb-1">Pinpoint Pickup Location</h5>
+                      <p class="text-muted small mb-0">Click the map, drag the marker, or search from the map controls to set the exact pickup point.</p>
+                    </div>
+                    <div class="inline-map-toolbar">
+                      <button class="btn btn-outline-primary btn-sm" type="button" data-map-action="locate"><i class="fas fa-location-crosshairs me-1"></i>Use my location</button>
+                      <button class="btn btn-outline-secondary btn-sm" type="button" data-map-action="clear"><i class="fas fa-eraser me-1"></i>Clear pin</button>
+                    </div>
+                  </div>
+                  <div class="inline-map-canvas" data-map-element id="requestMap" role="region" aria-label="Pickup location map"></div>
+                  <div class="d-flex flex-wrap gap-3 mt-3 small">
+                    <span class="text-muted"><i class="fas fa-location-dot me-1 text-success"></i><span data-map-coordinates>Lat: ---, Lng: ---</span></span>
+                    <span class="text-muted" data-map-status data-default-text="Click or tap to drop a pin. Use search in the map if needed.">Click or tap to drop a pin. Use search in the map if needed.</span>
+                  </div>
+                </div>
+              </div>
+              {{ form.latitude }}
+              {{ form.longitude }}
+              {% if form.latitude.errors or form.longitude.errors %}
+                <div class="invalid-feedback d-block">Please place the pickup pin on the map.</div>
+              {% endif %}
+            </div>
+          </div>
+          <div class="d-flex justify-content-end gap-2 mt-4">
+            <a class="btn btn-outline-secondary" href="{% url 'dashboard:home' %}">Cancel</a>
+            <button class="btn btn-success" type="submit"><i class="fas fa-paper-plane me-2"></i>Submit Request</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+{% endblock %}
+
+{% block extra_scripts %}
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.js"></script>
+  <script src="{% static 'js/waste_request_map.js' %}"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      const form = document.getElementById('requestForm');
+      if (form && window.WasteRequestMap) {
+        window.WasteRequestMap.init(form);
+      }
+    });
+  </script>
+{% endblock %}

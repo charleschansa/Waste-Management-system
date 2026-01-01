@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mt-4">
+  <h2>Your Notifications</h2>
+  <div class="mb-3">
+    <a href="?status=all" class="btn btn-sm btn-outline-secondary">All</a>
+    <a href="?status=unread" class="btn btn-sm btn-outline-primary">Unread</a>
+    <a href="?status=read" class="btn btn-sm btn-outline-success">Read</a>
+  </div>
+  <ul class="list-group">
+    {% for n in notifications %}
+      <li class="list-group-item {% if not n.read %}list-group-item-info{% endif %}">
+        <div class="d-flex justify-content-between">
+          <div>{{ n.message }}</div>
+          <div><small class="text-muted">{{ n.created_at }}</small></div>
+        </div>
+        {% if not n.read %}
+          <div><a href="{% url 'waste:mark_notification' n.id %}">Mark read</a></div>
+        {% endif %}
+      </li>
+    {% empty %}
+      <li class="list-group-item">No notifications</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endblock %}

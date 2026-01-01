@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+
+{% block extra_head %}
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <style>
+    #pickup-map {
+      min-height: 420px;
+      border-radius: 0.75rem;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+    }
+  </style>
+{% endblock %}
+
+{% block content %}
+  <div class="container mt-3">
+    <h1 class="mb-1">Pickup Map</h1>
+    <p class="text-muted">Visualize pending and scheduled waste collections around Lundazi.</p>
+
+    <div class="row g-3 mb-4">
+      <div class="col-sm-6 col-lg-3">
+        <div class="card h-100">
+          <div class="card-body">
+            <h6 class="text-muted text-uppercase small mb-1">Pending</h6>
+            <p class="display-6 mb-0">{{ pending_total }}</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="card h-100">
+          <div class="card-body">
+            <h6 class="text-muted text-uppercase small mb-1">Scheduled</h6>
+            <p class="display-6 mb-0">{{ scheduled_total }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">Map View</div>
+      <div class="card-body">
+        {% if has_map_points %}
+          <div id="pickup-map" aria-label="Map of pending and scheduled waste pickup requests"></div>
+        {% else %}
+          <div class="text-muted text-center py-5">No pending or scheduled requests with coordinates yet. Add latitude and longitude to requests to see them plotted here.</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+{% endblock %}
+
+{% block extra_scripts %}
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script>
+    (function() {
+      const mapContainer = document.getElementById('pickup-map');
+      if (!mapContainer) {
+        return;
+      }
+
+      const payload = '{{ map_points_json|escapejs }}';
+      const defaultConfig = {{ default_center_json|safe }};
+
+      let points = [];
+      if (payload) {
+        try {
+          const parsed = JSON.parse(payload);
+          if (Array.isArray(parsed)) {
+            points = parsed;
+          }
+        } catch (error) {
+          console.warn('Unable to parse map payload', error);
+        }
+      }
+
+      const map = L.map(mapContainer).setView([defaultConfig.lat, defaultConfig.lng], defaultConfig.zoom);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; OpenStreetMap contributors'
+      }).addTo(map);
+
+      if (!points.length) {
+        return;
+      }
+
+      const bounds = [];
+      points.forEach((point) => {
+        if (typeof point.lat !== 'number' || typeof point.lng !== 'number') {
+          return;
+        }
+        const marker = L.marker([point.lat, point.lng]).addTo(map);
+        const popupLines = [
+          `<strong>Request #${point.id}</strong>`,
+          point.location ? point.location : 'Location unavailable',
+          `Status: ${point.status}`,
+          `Waste type: ${point.waste_type}`,
+          `When: ${point.display_date}`,
+          point.user ? `Requester: ${point.user}` : ''
+        ].filter(Boolean);
+        marker.bindPopup(popupLines.join('<br>'));
+        bounds.push([point.lat, point.lng]);
+      });
+
+      if (bounds.length === 1) {
+        map.setView(bounds[0], defaultConfig.zoom);
+      } else if (bounds.length > 1) {
+        map.fitBounds(bounds, { padding: [24, 24] });
+      }
+    })();
+  </script>
+{% endblock %}

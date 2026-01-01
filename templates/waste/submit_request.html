@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+
+{% block content %}
+  <h2>Submit Waste Pickup Request</h2>
+  <form method="post" action="{% url 'waste:create_request' %}">
+    {% csrf_token %}
+
+    <div class="form-group">
+      <label for="id_waste_type">Waste Type</label>
+      <select id="id_waste_type" name="waste_type" class="form-control">
+        <option value="organic">Organic</option>
+        <option value="recyclable">Recyclable</option>
+        <option value="plastic">Plastic</option>
+        <option value="glass">Glass</option>
+        <option value="paper">Paper</option>
+        <option value="hazardous">Hazardous</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="id_quantity">Quantity</label>
+      <input type="number" id="id_quantity" name="quantity" class="form-control" placeholder="Enter quantity">
+      <small class="form-text text-muted">Specify in KG or bags.</small>
+    </div>
+
+    <div class="form-group">
+      <label for="id_address">Address</label>
+      <input type="text" id="id_address" name="address" class="form-control" placeholder="Enter your address">
+      <small class="form-text text-muted">Your saved address will auto-fill if available.</small>
+    </div>
+
+    <div class="form-group">
+      <label for="id_details">Description/Notes</label>
+      <textarea id="id_details" name="details" class="form-control" rows="4" placeholder="Additional details or instructions"></textarea>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Submit Request</button>
+  </form>
+{% endblock %}

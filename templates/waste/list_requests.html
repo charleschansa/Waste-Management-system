@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+
+{% block content %}
+  <h2 class="mb-3">My Waste Requests</h2>
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead class="table-light">
+        <tr>
+          <th scope="col">Request</th>
+          <th scope="col">Category</th>
+          <th scope="col">Driver</th>
+          <th scope="col">Vehicle</th>
+          <th scope="col">Status</th>
+          <th scope="col">Scheduled</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in requests %}
+          <tr>
+            <td>#{{ r.id }}</td>
+            <td>{% if r.category %}{{ r.category.name }}{% else %}<span class="text-muted">Uncategorized</span>{% endif %}</td>
+            <td>
+              {% if r.driver %}
+                {{ r.driver.get_full_name|default:r.driver.username }}
+              {% else %}
+                <span class="text-muted">Pending assignment</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if r.vehicle %}
+                {{ r.vehicle.name }}
+              {% else %}
+                <span class="text-muted">TBD</span>
+              {% endif %}
+            </td>
+            <td>
+              <span class="badge {% if r.status == 'completed' %}bg-success{% elif r.status == 'en_route' %}bg-info text-dark{% elif r.status == 'missed' %}bg-danger{% elif r.status == 'scheduled' %}bg-primary{% else %}bg-warning text-dark{% endif %}">
+                {{ r.get_status_display }}
+              </span>
+            </td>
+            <td>
+              {% if r.scheduled_date %}
+                {{ r.scheduled_date|date:"M d, Y" }}
+              {% else %}
+                <span class="text-muted">Not scheduled</span>
+              {% endif %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="6" class="text-center text-muted py-4">You have not submitted any requests yet.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}

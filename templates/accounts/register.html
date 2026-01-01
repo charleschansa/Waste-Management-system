@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block content %}
+  <h2>Register</h2>
+  <form method="post" class="p-4 border rounded shadow-sm bg-light">
+    {% csrf_token %}
+    <div class="form-group mb-3">
+      <label for="user_type" class="form-label">Register as:</label>
+      <select id="user_type" name="user_type" class="form-select">
+        <option value="resident">Resident</option>
+        <option value="admin">Admin</option>
+        <option value="driver">Driver</option>
+      </select>
+    </div>
+    <div id="register-form" class="mt-3">
+      <!-- Default Resident Fields -->
+      <input type="text" class="form-control mb-3" placeholder="Full Name" name="full_name">
+      <input type="email" class="form-control mb-3" placeholder="Email" name="email">
+      <input type="password" class="form-control mb-3" placeholder="Password" name="password">
+    </div>
+    <button class="btn btn-primary w-100" type="submit">Register</button>
+  </form>
+
+  <script>
+    document.getElementById('user_type').addEventListener('change', function() {
+      const userType = this.value;
+      const formContainer = document.getElementById('register-form');
+      formContainer.classList.add('fade-out');
+      setTimeout(() => {
+        let formContent = '';
+        if (userType === 'resident') {
+          formContent = '<input type="text" class="form-control mb-3" placeholder="Full Name" name="full_name">\n<input type="email" class="form-control mb-3" placeholder="Email" name="email">\n<input type="password" class="form-control mb-3" placeholder="Password" name="password">';
+        } else if (userType === 'admin') {
+          formContent = '<input type="text" class="form-control mb-3" placeholder="Full Name" name="full_name">\n<input type="email" class="form-control mb-3" placeholder="Email" name="email">\n<input type="password" class="form-control mb-3" placeholder="Password" name="password">\n<input type="text" class="form-control mb-3" placeholder="Admin Key" name="admin_key">';
+        } else if (userType === 'driver') {
+          formContent = '<input type="text" class="form-control mb-3" placeholder="Full Name" name="full_name">\n<input type="email" class="form-control mb-3" placeholder="Email" name="email">\n<input type="password" class="form-control mb-3" placeholder="Password" name="password">\n<input type="text" class="form-control mb-3" placeholder="Driver License" name="driver_license">';
+        }
+        formContainer.innerHTML = formContent;
+        formContainer.classList.remove('fade-out');
+        formContainer.classList.add('fade-in');
+      }, 300);
+    });
+  </script>
+
+  <style>
+    .fade-out {
+      opacity: 0;
+      transition: opacity 0.3s ease-out;
+    }
+    .fade-in {
+      opacity: 1;
+      transition: opacity 0.3s ease-in;
+    }
+  </style>
+{% endblock %}

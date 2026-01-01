@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mt-4">
+  <h2>Request #{{ r.id }}</h2>
+  <p><strong>User:</strong> {{ r.user.get_full_name }} ({{ r.user.email }})</p>
+  <p><strong>Category:</strong> {{ r.category.name }}</p>
+  <p><strong>Location:</strong> {{ r.location }}</p>
+  <p><strong>Details:</strong> {{ r.details }}</p>
+  <p><strong>Status:</strong> {{ r.get_status_display }}</p>
+  <p><strong>Scheduled:</strong> {{ r.scheduled_date }}</p>
+  <a href="{% url 'waste:list_requests' %}" class="btn btn-secondary">Back</a>
+  {% if user.is_authenticated and (user.is_superuser or user.is_admin) %}
+    <a href="{% url 'waste:schedule_request' r.id %}" class="btn btn-primary">Schedule</a>
+  {% endif %}
+</div>
+{% endblock %}

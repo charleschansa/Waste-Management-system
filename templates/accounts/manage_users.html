@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+  <div class="container">
+    <h2>User Management</h2>
+    {% for message in messages %}
+      <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+    {% endfor %}
+    <table class="table table-striped">
+      <thead>
+        <tr><th>Username</th><th>Email</th><th>Role</th><th>Active</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for u in users %}
+          <tr>
+            <td>{{ u.username }}</td>
+            <td>{{ u.email }}</td>
+            <td>{{ u.role }}</td>
+            <td>{{ u.is_active }}</td>
+            <td>
+              {% if not u == request.user %}
+                <a class="btn btn-sm btn-secondary" href="{% url 'accounts:toggle_active' u.id %}">Toggle Active</a>
+                <a class="btn btn-sm btn-danger" href="{% url 'accounts:delete_user' u.id %}">Delete</a>
+                {% if u.role != 'admin' %}
+                  <a class="btn btn-sm btn-info" href="{% url 'accounts:set_role' u.id 'admin' %}">Make Admin</a>
+                {% else %}
+                  <a class="btn btn-sm btn-warning" href="{% url 'accounts:set_role' u.id 'resident' %}">Make Resident</a>
+                {% endif %}
+              {% else %}
+                <em>Current user</em>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}

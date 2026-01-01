@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+
+{% block content %}
+  <div class="container mt-3">
+    <div class="row">
+      <div class="col-md-8">
+        <h1 id="welcome-heading">Welcome, {{ user.get_full_name|default:user.username }}!</h1>
+        <p class="text-muted">Resident hub — your main place to submit and track waste pickup requests.</p>
+
+        <div class="row mb-3" role="region" aria-labelledby="welcome-heading">
+          <div class="col-sm-4 mb-2">
+            <div class="card text-center h-100">
+              <div class="card-body">
+                <h6 class="card-title">Total</h6>
+                <p class="display-6 mb-0">{{ total_requests }}</p>
+                <small class="text-muted">Requests submitted</small>
+              </div>
+            </div>
+          </div>
+          <div class="col-sm-4 mb-2">
+            <div class="card text-center h-100">
+              <div class="card-body">
+                <h6 class="card-title">Pending</h6>
+                <p class="display-6 mb-0">{{ pending_requests }}</p>
+                <small class="text-muted">Awaiting pickup</small>
+              </div>
+            </div>
+          </div>
+          <div class="col-sm-4 mb-2">
+            <div class="card text-center h-100">
+              <div class="card-body">
+                <h6 class="card-title">Completed</h6>
+                <p class="display-6 mb-0">{{ completed_requests }}</p>
+                <small class="text-muted">Service completed</small>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="d-flex gap-2 mb-3">
+          <a href="{% url 'waste:create_request' %}" class="btn btn-lg btn-primary btn-primary-custom" aria-label="Submit new waste request"><i class="fas fa-plus icon-left" aria-hidden="true"></i> Submit New Waste Request</a>
+          <a href="{% url 'waste:list_requests' %}" class="btn btn-outline-primary btn-secondary-custom" aria-label="Track my requests"><i class="fas fa-list icon-left" aria-hidden="true"></i> Track My Requests</a>
+        </div>
+
+        <div class="card mb-3">
+          <div class="card-header">Recent Updates</div>
+          <div class="card-body">
+            {% if recent_notifications and show_notifications %}
+              <h6>Recent Notifications</h6>
+              <ul class="list-group mb-3">
+                {% for n in recent_notifications %}
+                  <li class="list-group-item {% if not n.read %}list-group-item-info{% endif %}">
+                    {{ n.message|truncatechars:120 }}
+                    <br><small class="text-muted">{{ n.created_at }}</small>
+                  </li>
+                {% endfor %}
+              </ul>
+            {% endif %}
+
+            <h6>Recent Requests</h6>
+            <ul class="list-group">
+              {% for r in recent_requests %}
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                  <div>
+                    <a href="{% url 'waste:request_detail' r.id %}">Request #{{ r.id }}</a> — {{ r.category.name }} at {{ r.location }}
+                    <div><small class="text-muted">Submitted: {{ r.created_at }}</small></div>
+                  </div>
+                  <div>
+                    {% if r.status == 'pending' %}
+                      <span class="badge bg-warning text-dark">Pending</span>
+                    {% elif r.status == 'scheduled' %}
+                      <span class="badge bg-info text-dark">Scheduled</span>
+                    {% elif r.status == 'completed' %}
+                      <span class="badge bg-success">Completed</span>
+                    {% endif %}
+                  </div>
+                </li>
+              {% empty %}
+                <li class="list-group-item">No recent requests</li>
+              {% endfor %}
+            </ul>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">Helpful Links</div>
+          <div class="card-body">
+            <ul>
+              <li><a href="{% url 'waste:create_request' %}">Submit New Waste Request</a></li>
+              <li><a href="{% url 'waste:list_requests' %}">Track My Requests</a></li>
+              <li><a href="{% url 'waste:notifications' %}">View My Notifications</a></li>
+              {% if can_view_reports %}
+                <li><a href="{% url 'reports' %}">Reports &amp; Analytics</a></li>
+              {% endif %}
+              <li><a href="/admin/">Django Admin (admins only)</a></li>
+            </ul>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="col-md-4">
+        <div class="card mb-3">
+          <div class="card-header">Quick Actions</div>
+          <div class="card-body">
+            <a href="{% url 'waste:create_request' %}" class="btn btn-block btn-primary mb-2">New Request</a>
+            <a href="{% url 'waste:list_requests' %}" class="btn btn-block btn-outline-primary">My Requests</a>
+          </div>
+        </div>
+
+        {% if can_view_reports %}
+          <div class="card mb-3">
+            <div class="card-header">Analytics</div>
+            <div class="card-body">
+              <p class="small text-muted mb-3">Monitor performance, download exports, and explore the pickup map.</p>
+              <a href="{% url 'reports' %}" class="btn btn-success w-100 mb-2"><i class="fas fa-chart-line icon-left" aria-hidden="true"></i> Reports &amp; Exports</a>
+              <a href="{% url 'waste:pickup_map' %}" class="btn btn-outline-success w-100"><i class="fas fa-map-location-dot icon-left" aria-hidden="true"></i> Pickup Map</a>
+            </div>
+          </div>
+        {% endif %}
+
+        <div class="card mb-3">
+          <div class="card-header">Account</div>
+          <div class="card-body">
+            <p>{{ user.get_full_name }}<br>{{ user.email }}</p>
+            <a href="{% url 'accounts:profile' %}" class="btn btn-sm btn-secondary">Edit Profile</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

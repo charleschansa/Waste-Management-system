@@ -1,0 +1,137 @@
+{% extends 'base.html' %}
+
+{% block extra_head %}
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha512-sA+e2l9Q0x61bvyzYDs2fzGEylh4G6dkprdFM5lTyBC0bY4Z1cdq9VHtV6nRvWmvMRGsiE232z1FMvx6bM6QFw==" crossorigin="" />
+  <style>
+    #driver-map {
+      height: 240px;
+      border-radius: 0.75rem;
+      overflow: hidden;
+    }
+  </style>
+{% endblock %}
+
+{% block content %}
+  <div class="row justify-content-center">
+    <div class="col-xxl-7 col-xl-8">
+      <div class="card shadow-sm border-0 mb-4">
+        <div class="card-header bg-white border-0 py-3 d-flex justify-content-between align-items-center">
+          <div>
+            <h2 class="h4 mb-1">Request #{{ request_obj.id }}</h2>
+            <p class="text-muted mb-0">{{ request_obj.get_waste_type_display }} · {{ request_obj.location }}</p>
+          </div>
+          <a class="btn btn-outline-primary" href="{{ directions_url }}" target="_blank" rel="noopener">
+            <i class="fas fa-location-arrow me-2" aria-hidden="true"></i>Directions
+          </a>
+        </div>
+        <div class="card-body">
+          <div class="row g-4 mb-4">
+            <div class="col-md-6">
+              <h6 class="text-uppercase small text-muted">Pickup Window</h6>
+              <p class="fw-semibold mb-0">
+                {% if request_obj.scheduled_date %}
+                  {{ request_obj.scheduled_date|date:"M d, Y" }}
+                {% else %}
+                  <span class="text-muted">To be scheduled</span>
+                {% endif %}
+              </p>
+              {% if request_obj.preferred_time %}
+                <p class="small text-muted mb-0">Preferred time: {{ request_obj.preferred_time }}</p>
+              {% endif %}
+            </div>
+            <div class="col-md-6">
+              <h6 class="text-uppercase small text-muted">Assignment</h6>
+              <p class="fw-semibold mb-0">Vehicle: {{ request_obj.vehicle.name|default:'TBD' }}</p>
+              <p class="small text-muted mb-0">Status: {{ request_obj.get_status_display }}</p>
+            </div>
+          </div>
+
+          {% if has_coordinates %}
+            <div id="driver-map" class="mb-4"></div>
+          {% else %}
+            <div class="alert alert-info">
+              No GPS coordinates were provided for this pickup. Use the written address above or contact dispatch for directions.
+            </div>
+          {% endif %}
+
+          {% if request_obj.details %}
+            <div class="mb-4">
+              <h6 class="text-uppercase small text-muted">Crew Notes</h6>
+              <p class="mb-0">{{ request_obj.details }}</p>
+            </div>
+          {% endif %}
+
+          {% if request_obj.completion_photo %}
+            <div class="mb-4">
+              <h6 class="text-uppercase small text-muted">Previous Completion Photo</h6>
+              <img class="img-fluid rounded-3" src="{{ request_obj.completion_photo.url }}" alt="Completion photo for request {{ request_obj.id }}">
+            </div>
+          {% endif %}
+
+          {% if form.non_field_errors %}
+            <div class="alert alert-danger">
+              {% for error in form.non_field_errors %}
+                <div>{{ error }}</div>
+              {% endfor %}
+            </div>
+          {% endif %}
+
+          <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="mb-3">
+              <label class="form-label" for="id_status">Update Status</label>
+              {{ form.status }}
+              {% if form.status.errors %}
+                <div class="text-danger small mt-1">{{ form.status.errors|join:', ' }}</div>
+              {% endif %}
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label" for="id_completion_photo">Completion Photo</label>
+              {{ form.completion_photo }}
+              <div class="form-text">Attach a clear photo once the pickup is complete.</div>
+              {% if form.completion_photo.errors %}
+                <div class="text-danger small mt-1">{{ form.completion_photo.errors|join:', ' }}</div>
+              {% endif %}
+            </div>
+
+            <div class="mb-4">
+              <label class="form-label" for="id_completion_notes">Driver Notes</label>
+              {{ form.completion_notes }}
+              {% if form.completion_notes.errors %}
+                <div class="text-danger small mt-1">{{ form.completion_notes.errors|join:', ' }}</div>
+              {% endif %}
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center">
+              <a class="btn btn-outline-secondary" href="{% url 'dashboard:driver_home' %}">Back to dashboard</a>
+              <button type="submit" class="btn btn-success">Submit update</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}
+
+{% block extra_scripts %}
+  {% if has_coordinates %}
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha512-kodZ6V0YtARiG7n2AFD+a83H8XTur2qxGn8pY/+bexdFv+xo5jBqFaUG2RgxN6E466+vWXTfFRrMZ8syyXcKQA==" crossorigin=""></script>
+    <script>
+      (function() {
+        const map = L.map('driver-map');
+        const lat = {{ map_lat|default:'null' }};
+        const lng = {{ map_lng|default:'null' }};
+        const hasCoords = {{ has_coordinates|yesno:'true,false' }};
+        if (hasCoords && lat !== null && lng !== null) {
+          map.setView([lat, lng], 15);
+          L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '&copy; OpenStreetMap contributors'
+          }).addTo(map);
+          L.marker([lat, lng]).addTo(map).bindPopup('Pickup location');
+        }
+      })();
+    </script>
+  {% endif %}
+{% endblock %}

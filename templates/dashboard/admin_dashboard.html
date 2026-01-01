@@ -1,0 +1,1406 @@
+{% extends 'base.html' %}
+
+{% block extra_head %}
+  <style>
+    .container.mt-4 {
+      max-width: 100%;
+      padding-left: 0;
+      padding-right: 0;
+      margin-top: 0;
+    }
+    .admin-shell {
+      min-height: calc(100vh - 76px);
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      background: linear-gradient(135deg, rgba(241, 245, 249, 0.9), rgba(255, 255, 255, 0.95));
+    }
+    .admin-shell .sidebar {
+      background: linear-gradient(200deg, rgba(13, 110, 253, 0.9), rgba(25, 135, 84, 0.95));
+      color: #e2e8f0;
+      padding: 2.5rem 1.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+      box-shadow: 0 28px 50px -32px rgba(13, 110, 253, 0.55);
+    }
+    .admin-shell .sidebar .brand {
+      font-size: 1.4rem;
+      font-weight: 700;
+      letter-spacing: 0.05rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .admin-shell .sidebar .brand i {
+      color: #20c997;
+    }
+    .admin-shell .sidebar nav {
+      display: grid;
+      gap: 0.45rem;
+    }
+    .admin-shell .sidebar nav a {
+      color: rgba(255, 255, 255, 0.85);
+      text-decoration: none;
+      font-weight: 500;
+      padding: 0.6rem 0.9rem;
+      border-radius: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+    .admin-shell .sidebar nav a i {
+      width: 1.1rem;
+      text-align: center;
+    }
+    .admin-shell .sidebar nav a:hover,
+    .admin-shell .sidebar nav a:focus,
+    .admin-shell .sidebar nav a.active {
+  background: rgba(255, 255, 255, 0.88);
+  color: #0f172a;
+  transform: translateX(6px);
+  box-shadow: 0 18px 36px -28px rgba(15, 23, 42, 0.4);
+    }
+    .admin-shell .content-area {
+      padding: 2.5rem 3rem;
+      background: linear-gradient(135deg, rgba(13, 110, 253, 0.06), rgba(25, 135, 84, 0.08));
+      color: #1d3557;
+    }
+    .admin-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 2.25rem;
+    }
+    .admin-topbar h2 {
+      color: #0f172a;
+      font-weight: 700;
+    }
+    .admin-topbar p {
+      color: rgba(15, 23, 42, 0.65);
+    }
+    .admin-topbar .meta {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .admin-topbar .meta .admin-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.88);
+      color: #0d6efd;
+      font-weight: 700;
+      font-size: 1.1rem;
+      border: 2px solid rgba(255, 255, 255, 0.7);
+      box-shadow: 0 16px 32px -24px rgba(15, 23, 42, 0.5);
+    }
+    .admin-topbar .meta .admin-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .admin-topbar .meta .badge {
+      background: rgba(13, 110, 253, 0.12);
+      color: #0d6efd;
+      border-radius: 999px;
+      padding: 0.45rem 1rem;
+      font-weight: 600;
+    }
+    .admin-topbar .meta .user {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.2;
+      color: #1f2937;
+    }
+    .admin-topbar .meta .user span:last-child {
+      font-size: 0.85rem;
+      color: rgba(15, 23, 42, 0.55);
+    }
+    .admin-content-card {
+      background: #ffffff;
+      border-radius: 1.25rem;
+      padding: 1.45rem 1.6rem;
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      box-shadow: 0 22px 45px -28px rgba(15, 23, 42, 0.55);
+    }
+    .admin-content-card h5 {
+      color: #0f172a;
+      font-weight: 600;
+    }
+    .admin-metrics {
+      display: grid;
+      gap: 1.5rem;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      margin-bottom: 2.5rem;
+    }
+    .admin-metrics .metric-card {
+      background: #ffffff;
+      border-radius: 1.15rem;
+      padding: 1.35rem 1.4rem;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      box-shadow: 0 20px 40px -32px rgba(13, 110, 253, 0.55);
+    }
+    .admin-metrics .metric-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(13, 110, 253, 0.18), rgba(25, 135, 84, 0.12));
+      opacity: 0.65;
+      pointer-events: none;
+    }
+    .admin-metrics .metric-card .icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 0.85rem;
+      background: linear-gradient(135deg, rgba(13, 110, 253, 0.2), rgba(25, 135, 84, 0.2));
+      color: #0d6efd;
+      font-size: 1.2rem;
+      position: relative;
+      z-index: 1;
+    }
+    .admin-metrics .metric-card h4 {
+      font-size: 2.1rem;
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+      position: relative;
+      z-index: 1;
+      color: #0f172a;
+    }
+    .admin-metrics .metric-card span {
+      position: relative;
+      z-index: 1;
+      color: rgba(15, 23, 42, 0.6);
+      font-size: 0.95rem;
+    }
+    .admin-main-section {
+      display: grid;
+      gap: 2rem;
+    }
+    .recent-requests-table table {
+      margin-bottom: 0;
+    }
+    .recent-requests-table tbody tr {
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+    .recent-requests-table tbody tr:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 25px 42px -32px rgba(15, 23, 42, 0.3);
+    }
+    .status-badge {
+      border-radius: 999px;
+      padding: 0.35rem 0.75rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.02rem;
+    }
+    .status-badge.pending {
+      background: rgba(255, 193, 7, 0.16);
+      color: #b8860b;
+    }
+    .status-badge.scheduled {
+      background: rgba(13, 110, 253, 0.16);
+      color: #0d6efd;
+    }
+    .status-badge.completed {
+      background: rgba(25, 135, 84, 0.16);
+      color: #198754;
+    }
+    .mini-chart-grid {
+      display: grid;
+      gap: 1.25rem;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    }
+    .mini-chart-card {
+      padding: 1.2rem;
+    }
+    .mini-chart-card canvas {
+      max-height: 180px;
+    }
+    .quick-links {
+      display: grid;
+      gap: 1rem;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    }
+    .quick-link-card {
+      border-radius: 1rem;
+      background: linear-gradient(135deg, rgba(13, 110, 253, 0.12), rgba(25, 135, 84, 0.12));
+      color: #0f172a;
+      padding: 1.3rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      box-shadow: 0 18px 40px -30px rgba(13, 110, 253, 0.4);
+    }
+    .quick-link-card p {
+      color: rgba(15, 23, 42, 0.65);
+      margin-bottom: 0;
+    }
+    .quick-link-card .btn {
+      align-self: flex-start;
+    }
+    .quick-link-card ul {
+      margin: 0;
+      padding: 0;
+    }
+    .quick-link-card li:last-child {
+      border-bottom: none;
+    }
+    .admin-report-filter {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      align-items: flex-end;
+    }
+    .admin-report-filter .form-control,
+    .admin-report-filter .form-select {
+      min-width: 190px;
+    }
+    .admin-report-filter .btn-group {
+      margin-left: auto;
+    }
+    .admin-report-grid {
+      display: grid;
+      gap: 1.5rem;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      margin-top: 1.5rem;
+    }
+    .admin-report-card canvas {
+      min-height: 260px;
+    }
+    .admin-report-summary-grid {
+      display: grid;
+      gap: 1.25rem;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      margin-top: 1.5rem;
+    }
+    .report-summary-card h3 {
+      font-size: 2.1rem;
+      margin-bottom: 0.35rem;
+      color: #0f172a;
+    }
+    .report-summary-card p {
+      margin-bottom: 0;
+    }
+    .manage-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      align-items: center;
+      margin-bottom: 1.25rem;
+    }
+    .manage-toolbar .input-group,
+    .manage-toolbar .form-select {
+      max-width: 260px;
+    }
+    .manage-table-scroll {
+      max-height: 60vh;
+      overflow-y: auto;
+    }
+    .manage-table-scroll table {
+      min-width: 1080px;
+    }
+    .manage-photo-thumb {
+      width: 68px;
+      height: 68px;
+      border-radius: 0.75rem;
+      object-fit: cover;
+      box-shadow: 0 16px 32px -28px rgba(15, 23, 42, 0.45);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+    }
+    .status-pill {
+      border-radius: 999px;
+      padding: 0.35rem 0.75rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.02rem;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+    .status-pill.pending {
+      background: rgba(255, 193, 7, 0.16);
+      color: #b8860b;
+    }
+    .status-pill.scheduled {
+      background: rgba(13, 110, 253, 0.16);
+      color: #0d6efd;
+    }
+    .status-pill.completed {
+      background: rgba(25, 135, 84, 0.16);
+      color: #198754;
+    }
+    .status-pill.other {
+      background: rgba(148, 163, 184, 0.18);
+      color: #475569;
+    }
+    .manage-pagination {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    @media (max-width: 1200px) {
+      .admin-shell {
+        grid-template-columns: 1fr;
+      }
+      .admin-shell .sidebar {
+        flex-direction: row;
+        overflow-x: auto;
+        gap: 1.25rem;
+        padding: 1.5rem 1rem;
+      }
+      .admin-shell .sidebar nav {
+        display: flex;
+        gap: 0.6rem;
+      }
+      .admin-shell .sidebar nav a {
+        white-space: nowrap;
+      }
+      .admin-shell .content-area {
+        padding: 2rem 1.75rem;
+      }
+    }
+  </style>
+{% endblock %}
+
+{% block content %}
+  <div class="container-fluid px-0">
+    <div class="admin-shell">
+      <aside class="sidebar">
+        <div class="brand"><i class="fas fa-recycle"></i> WasteMgmt Admin</div>
+        <nav>
+          <a href="#" class="active" data-admin-target="dashboard" role="button"><i class="fas fa-chart-line"></i> Dashboard</a>
+          <a href="#" data-admin-target="manage-requests" role="button"><i class="fas fa-list-check"></i> Manage Requests</a>
+          <a href="{% url 'waste:manage_waste_types' %}"><i class="fas fa-dumpster"></i> Waste Categories</a>
+          <a href="{% url 'waste:admin_list' %}"><i class="fas fa-calendar-alt"></i> Scheduling</a>
+          <a href="#" data-admin-target="reports" role="button"><i class="fas fa-chart-pie"></i> Reports</a>
+          <a href="{% url 'accounts:manage' %}"><i class="fas fa-users"></i> Users</a>
+          <a href="{% url 'accounts:profile' %}"><i class="fas fa-cogs"></i> Settings</a>
+        </nav>
+      </aside>
+      <section class="content-area">
+        <header class="admin-topbar">
+          <div>
+            <h2 class="fw-semibold mb-1">Administrator Overview</h2>
+            <p class="text-muted mb-0">Operational snapshot across all service areas</p>
+          </div>
+          {% with display_name=request.user.get_full_name|default:request.user.username %}
+            <div class="meta">
+              <div class="admin-avatar" title="{{ display_name }}" aria-label="{{ display_name }}">
+                {% if request.user.profile_picture %}
+                  <img src="{{ request.user.profile_picture.url }}" alt="Profile picture for {{ display_name }}">
+                {% else %}
+                  <span aria-hidden="true">{{ display_name|slice:':1'|upper }}</span>
+                {% endif %}
+              </div>
+              <div class="user">
+                <span>{{ display_name }}</span>
+                {% if request.user.is_superuser %}
+                  <span>Superuser</span>
+                {% else %}
+                  <span>{{ request.user.get_role_display|default:'Administrator' }}</span>
+                {% endif %}
+              </div>
+              <span class="badge"><i class="fas fa-shield-alt me-2"></i>Privileged</span>
+            </div>
+          {% endwith %}
+        </header>
+
+        <div id="adminMain" data-admin-view="dashboard">
+          <div class="admin-metrics">
+          <div class="metric-card">
+            <div class="icon"><i class="fas fa-layer-group"></i></div>
+            <h4>{{ total_requests }}</h4>
+            <span>Total Requests</span>
+          </div>
+          <div class="metric-card">
+            <div class="icon"><i class="fas fa-users"></i></div>
+            <h4>{{ active_users }}</h4>
+            <span>Active Users</span>
+          </div>
+          <div class="metric-card">
+            <div class="icon"><i class="fas fa-check-circle"></i></div>
+            <h4>{{ completed_requests }}</h4>
+            <span>Completed Requests</span>
+          </div>
+          <div class="metric-card">
+            <div class="icon"><i class="fas fa-truck"></i></div>
+            <h4>{{ scheduled_requests }}</h4>
+            <span>Scheduled Pickups</span>
+          </div>
+          </div>
+
+          <div class="admin-main-section">
+          <div class="row g-4">
+            <div class="col-xl-7">
+              <div class="admin-content-card recent-requests-table">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                  <div>
+                    <h5 class="mb-0">Recent Requests</h5>
+                    <p class="text-muted mb-0 small">Latest activities from residents across the city</p>
+                  </div>
+                  <a class="btn btn-sm btn-outline-secondary" href="{% url 'waste:admin_requests' %}"><i class="fas fa-arrow-up-right-from-square me-2"></i>View all</a>
+                </div>
+                {% if recent_requests %}
+                  <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                      <thead class="table-light">
+                        <tr>
+                          <th scope="col">Request</th>
+                          <th scope="col">Resident</th>
+                          <th scope="col">Type</th>
+                          <th scope="col">Status</th>
+                          <th scope="col" class="text-end">Created</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {% for item in recent_requests %}
+                          <tr>
+                            <td class="fw-semibold">#{{ item.id }}</td>
+                            <td>
+                              <div class="d-flex flex-column">
+                                <span>{{ item.user.get_full_name|default:item.user.username }}</span>
+                                <span class="text-muted small">{{ item.location|truncatechars:40 }}</span>
+                              </div>
+                            </td>
+                            <td>
+                              <span class="badge rounded-pill bg-dark-subtle text-dark fw-semibold">{{ item.get_waste_type_display }}</span>
+                            </td>
+                            <td>
+                              {% if item.status == 'pending' %}
+                                <span class="status-badge pending">Pending</span>
+                              {% elif item.status == 'scheduled' %}
+                                <span class="status-badge scheduled">Scheduled</span>
+                              {% elif item.status == 'completed' %}
+                                <span class="status-badge completed">Completed</span>
+                              {% else %}
+                                <span class="status-badge" style="background: rgba(148, 163, 184, 0.25); color: #94a3b8;">{{ item.get_status_display|default:item.status|title }}</span>
+                              {% endif %}
+                            </td>
+                            <td class="text-end text-muted small">{{ item.created_at|date:"M d, Y H:i" }}</td>
+                          </tr>
+                        {% endfor %}
+                      </tbody>
+                    </table>
+                  </div>
+                {% else %}
+                  <div class="text-center py-5 text-muted">
+                    <i class="fas fa-clipboard-list fa-3x mb-3"></i>
+                    <p class="mb-0">No requests recorded yet.</p>
+                  </div>
+                {% endif %}
+              </div>
+            </div>
+            <div class="col-xl-5 d-flex flex-column gap-4">
+              <div class="mini-chart-grid">
+                <div class="admin-content-card mini-chart-card">
+                  <h5 class="mb-2">Requests by Category</h5>
+                  <p class="text-muted small mb-3">Demand distribution across waste categories</p>
+                  <canvas id="adminCategoryChart"></canvas>
+                </div>
+                <div class="admin-content-card mini-chart-card">
+                  <h5 class="mb-2">Daily Pickups</h5>
+                  <p class="text-muted small mb-3">Volume trends over the last two weeks</p>
+                  <canvas id="adminDailyChart"></canvas>
+                </div>
+              </div>
+              <div class="admin-content-card">
+                <h5 class="mb-3">Quick Actions</h5>
+                <div class="quick-links">
+                  <div class="quick-link-card">
+                    <h6 class="mb-1"><i class="fas fa-file-chart-column me-2 text-success"></i>Generate Comprehensive Report</h6>
+                    <p class="text-muted small mb-3">Download operational summaries and charts for stakeholder reviews.</p>
+                    <a class="btn btn-sm btn-success" href="#" data-admin-target="reports" role="button"><i class="fas fa-arrow-right me-2"></i>Go to reports</a>
+                  </div>
+                  <div class="quick-link-card">
+                    <h6 class="mb-1"><i class="fas fa-users-cog me-2 text-success"></i>Manage User Roles</h6>
+                    <p class="text-muted small mb-3">Review account activity, assign drivers, or promote regional managers.</p>
+                    <a class="btn btn-sm btn-outline-success" href="{% url 'accounts:manage' %}"><i class="fas fa-user-shield me-2"></i>Manage users</a>
+                  </div>
+                  <div class="quick-link-card">
+                    <h6 class="mb-1"><i class="fas fa-map-location-dot me-2 text-success"></i>Scheduling Console</h6>
+                    <p class="text-muted small mb-3">Coordinate routes and assign drivers for upcoming pickup windows.</p>
+                    <a class="btn btn-sm btn-outline-success" href="{% url 'waste:admin_list' %}"><i class="fas fa-calendar-check me-2"></i>Open scheduling</a>
+                  </div>
+                  <div class="quick-link-card">
+                    <h6 class="mb-3"><i class="fas fa-gauge-high me-2 text-success"></i>Operational Status</h6>
+                    <ul class="list-unstyled mb-0 small">
+                      {% for status in status_breakdown %}
+                        <li class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                          <span class="fw-semibold text-uppercase text-muted">{{ status.label }}</span>
+                          <span class="fw-bold text-dark">{{ status.count }}</span>
+                        </li>
+                      {% endfor %}
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <template id="adminManageRequestsTemplate">
+          <div class="admin-content-card">
+            <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center align-items-start gap-3">
+              <div>
+                <h4 class="mb-1">Manage Requests</h4>
+                <p class="text-muted mb-0 small">View and update all incoming waste requests.</p>
+              </div>
+              <span class="badge bg-success-subtle text-success fw-semibold">Total {{ all_requests|length }} requests</span>
+            </div>
+            <div class="manage-toolbar mt-3">
+              <div class="input-group shadow-sm">
+                <span class="input-group-text border-end-0"><i class="fas fa-search"></i></span>
+                <input type="search" class="form-control border-start-0" id="adminManageSearch" placeholder="Search by resident, ID, address..." aria-label="Search requests">
+              </div>
+              <select class="form-select shadow-sm" id="adminManageStatus" aria-label="Filter by status">
+                <option value="">All statuses</option>
+                {% for option in status_filters %}
+                  <option value="{{ option.value }}">{{ option.label }}</option>
+                {% endfor %}
+              </select>
+              <select class="form-select shadow-sm" id="adminManageCategory" aria-label="Filter by category">
+                <option value="">All categories</option>
+                {% for option in category_filters %}
+                  <option value="{{ option.value }}">{{ option.label }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="table-responsive manage-table-scroll">
+              <table class="table table-hover align-middle mb-0" id="adminManageRequestsTable">
+                <thead class="table-light">
+                  <tr>
+                    <th scope="col">Request ID</th>
+                    <th scope="col">Resident</th>
+                    <th scope="col">Waste Type</th>
+                    <th scope="col">Address</th>
+                    <th scope="col">Pickup Window</th>
+                    <th scope="col">Details</th>
+                    <th scope="col">Photo</th>
+                    <th scope="col">Status</th>
+                    <th scope="col" class="text-end">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for request_item in all_requests %}
+                    {% with category_label=request_item.category.name|default:'Uncategorized' %}
+                      <tr data-admin-request-row data-status="{{ request_item.status }}" data-category="{{ category_label|slugify }}" data-search="{{ request_item.id }} {{ request_item.user.get_full_name|default:request_item.user.username }} {{ request_item.get_waste_type_display }} {{ category_label }} {{ request_item.location|default:'' }} {{ request_item.status }} {{ request_item.details|default:'' }} {{ request_item.scheduled_date|date:'Y-m-d' }} {{ request_item.preferred_time|time:'H:i' }}">
+                        <td class="fw-semibold">#{{ request_item.id }}</td>
+                        <td>
+                          <div class="d-flex flex-column">
+                            <span>{{ request_item.user.get_full_name|default:request_item.user.username }}</span>
+                            <span class="text-muted small">{{ request_item.user.email }}</span>
+                          </div>
+                        </td>
+                        <td>
+                          <span class="badge rounded-pill bg-dark-subtle text-dark text-uppercase small">{{ request_item.get_waste_type_display }}</span>
+                          <span class="d-block text-muted small">{{ category_label }}</span>
+                        </td>
+                        <td>
+                          <div class="text-muted small text-truncate" style="max-width: 220px;">{{ request_item.location|default:"-" }}</div>
+                        </td>
+                        <td>
+                          {% if request_item.scheduled_date or request_item.preferred_time %}
+                            <div class="text-muted small">{{ request_item.scheduled_date|date:"M d, Y"|default:"-" }}</div>
+                            <div class="text-muted small">{{ request_item.preferred_time|time:"H:i"|default:"-" }}</div>
+                          {% else %}
+                            <span class="text-muted small">-</span>
+                          {% endif %}
+                        </td>
+                        <td>
+                          <div class="text-muted small text-truncate" style="max-width: 260px;">{{ request_item.details|default:"No description provided" }}</div>
+                        </td>
+                        <td>
+                          {% if request_item.photo %}
+                            <a href="{{ request_item.photo.url }}" target="_blank" rel="noopener" class="d-inline-flex align-items-center gap-2">
+                              <img class="manage-photo-thumb" src="{{ request_item.photo.url }}" alt="Photo for request {{ request_item.id }}">
+                              <span class="text-muted small">View full</span>
+                            </a>
+                          {% else %}
+                            <span class="text-muted small">No photo</span>
+                          {% endif %}
+                        </td>
+                        <td>
+                          {% if request_item.status == 'pending' %}
+                            <span class="status-pill pending"><i class="fas fa-clock"></i> Pending</span>
+                          {% elif request_item.status == 'scheduled' %}
+                            <span class="status-pill scheduled"><i class="fas fa-truck"></i> Scheduled</span>
+                          {% elif request_item.status == 'completed' %}
+                            <span class="status-pill completed"><i class="fas fa-check-circle"></i> Completed</span>
+                          {% else %}
+                            <span class="status-pill other"><i class="fas fa-info-circle"></i> {{ request_item.get_status_display|default:request_item.status|title }}</span>
+                          {% endif %}
+                        </td>
+                        <td class="text-end">
+                          <div class="btn-group btn-group-sm flex-wrap justify-content-end" role="group" aria-label="Request actions">
+                            {% if request_item.status == 'pending' %}
+                              <a class="btn btn-outline-success" href="{% url 'waste:approve_request' request_item.id %}" data-bs-toggle="tooltip" data-bs-placement="top" title="Approve request" aria-label="Approve request">
+                                <i class="fas fa-thumbs-up"></i>
+                              </a>
+                            {% endif %}
+                            <a class="btn btn-outline-primary" href="{% url 'waste:schedule_request' request_item.id %}" data-bs-toggle="tooltip" data-bs-placement="top" title="Schedule pickup" aria-label="Schedule pickup">
+                              <i class="fas fa-calendar-check"></i>
+                            </a>
+                            {% if request_item.status != 'completed' %}
+                              <a class="btn btn-outline-success" href="{% url 'waste:mark_completed' request_item.id %}" data-bs-toggle="tooltip" data-bs-placement="top" title="Mark as completed" aria-label="Mark as completed">
+                                <i class="fas fa-check"></i>
+                              </a>
+                            {% else %}
+                              <button class="btn btn-outline-success" type="button" disabled data-bs-toggle="tooltip" data-bs-placement="top" title="Already completed" aria-label="Already completed">
+                                <i class="fas fa-check"></i>
+                              </button>
+                            {% endif %}
+                            <a class="btn btn-outline-secondary" href="{% url 'waste:assign_driver' request_item.id %}" data-bs-toggle="tooltip" data-bs-placement="top" title="Assign driver" aria-label="Assign driver">
+                              <i class="fas fa-id-badge"></i>
+                            </a>
+                          </div>
+                        </td>
+                      </tr>
+                    {% endwith %}
+                  {% empty %}
+                    <tr>
+                      <td colspan="6" class="text-center text-muted py-5">No requests available yet.</td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+            <div id="adminManageEmpty" class="alert alert-light border mt-3 d-none" role="status">
+              No requests match the current filters.
+            </div>
+            <div class="manage-pagination mt-3">
+              <span class="text-muted small" id="adminManageCount"></span>
+              <div class="btn-group btn-group-sm" role="group" aria-label="Pagination controls">
+                <button class="btn btn-outline-secondary" type="button" id="adminManagePrev">Previous</button>
+                <button class="btn btn-outline-secondary" type="button" id="adminManageNext">Next</button>
+              </div>
+            </div>
+          </div>
+        </template>
+        <template id="adminReportsTemplate">
+          <div class="admin-content-card admin-report-card">
+            <form class="admin-report-filter" id="adminReportFilters">
+              <div>
+                <label class="form-label small text-uppercase text-muted mb-1" for="adminReportStart">Start Date</label>
+                <input type="date" class="form-control" id="adminReportStart" name="start_date">
+              </div>
+              <div>
+                <label class="form-label small text-uppercase text-muted mb-1" for="adminReportEnd">End Date</label>
+                <input type="date" class="form-control" id="adminReportEnd" name="end_date">
+              </div>
+              <div class="d-flex align-items-center gap-2">
+                <button type="submit" class="btn btn-primary"><i class="fas fa-filter me-2"></i>Apply</button>
+                <button type="button" class="btn btn-link text-decoration-none" id="adminReportReset">Reset</button>
+              </div>
+              <div class="ms-auto">
+                <label class="form-label small text-uppercase text-muted mb-1 d-block">Export</label>
+                <div class="btn-group">
+                  <button type="button" class="btn btn-success dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="fas fa-download me-2"></i>Export
+                  </button>
+                  <ul class="dropdown-menu dropdown-menu-end shadow">
+                    <li><a class="dropdown-item" data-report-export data-format="csv" data-base-url="{{ report_export_urls.csv }}" href="{{ report_export_urls.csv }}"><i class="fas fa-file-csv me-2 text-success"></i>CSV</a></li>
+                    <li><a class="dropdown-item" data-report-export data-format="pdf" data-base-url="{{ report_export_urls.pdf }}" href="{{ report_export_urls.pdf }}"><i class="fas fa-file-pdf me-2 text-danger"></i>PDF</a></li>
+                    <li><a class="dropdown-item" data-report-export data-format="json" data-base-url="{{ report_export_urls.json }}" href="{{ report_export_urls.json }}"><i class="fas fa-code me-2 text-primary"></i>JSON</a></li>
+                  </ul>
+                </div>
+              </div>
+            </form>
+            <div class="d-flex justify-content-between align-items-center mt-3">
+              <span class="text-muted small" id="adminReportRangeLabel">All time overview</span>
+              <span class="badge bg-success-subtle text-success fw-semibold" id="adminReportSelectionCount">0 requests</span>
+            </div>
+          </div>
+          <div class="admin-report-grid">
+            <div class="admin-content-card admin-report-card">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <h5 class="mb-0">Monthly Pickups</h5>
+                <span class="text-muted small">Trend overview</span>
+              </div>
+              <canvas id="adminReportMonthlyChart"></canvas>
+            </div>
+            <div class="admin-content-card admin-report-card">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <h5 class="mb-0">Waste Type Distribution</h5>
+                <span class="text-muted small">Share by waste type</span>
+              </div>
+              <canvas id="adminReportWasteChart"></canvas>
+            </div>
+          </div>
+          <div class="admin-report-summary-grid">
+            <div class="admin-content-card report-summary-card">
+              <h6 class="text-muted text-uppercase small mb-2">Most Common Waste Type</h6>
+              <h3 id="adminReportTopWaste">--</h3>
+              <p class="text-muted small">Across the selected period</p>
+            </div>
+            <div class="admin-content-card report-summary-card">
+              <h6 class="text-muted text-uppercase small mb-2">Total Volume</h6>
+              <h3 id="adminReportTotalVolume">--</h3>
+              <p class="text-muted small">Summed from reported quantities</p>
+            </div>
+            <div class="admin-content-card report-summary-card">
+              <h6 class="text-muted text-uppercase small mb-2">Total Requests</h6>
+              <h3 id="adminReportTotalRequests">0</h3>
+              <p class="text-muted small">Filtered pickups in this view</p>
+            </div>
+          </div>
+          <div class="alert alert-light border mt-3 d-none" role="status" id="adminReportEmpty">
+            No requests match the current filters. Try adjusting the date range.
+          </div>
+        </template>
+      </section>
+    </div>
+  </div>
+{% endblock %}
+
+{% block extra_scripts %}
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    (function () {
+      const ADMIN_VIEWS = new Set(['dashboard', 'manage-requests', 'reports']);
+
+      const parsePayload = (payload) => {
+        if (!payload) {
+          return null;
+        }
+        try {
+          return JSON.parse(payload);
+        } catch (error) {
+          console.warn('Unable to parse chart payload', error);
+          return null;
+        }
+      };
+
+      const categoryData = parsePayload('{{ category_chart_json|escapejs }}');
+      const dailyData = parsePayload('{{ daily_chart_json|escapejs }}');
+      const reportsDataset = parsePayload('{{ reports_dataset_json|escapejs }}') || { requests: [] };
+      const reportsOverview = parsePayload('{{ reports_overview_json|escapejs }}') || {};
+      const palette = (categoryData && categoryData.palette) || ['#0d6efd', '#198754', '#20c997', '#38bdf8', '#9333ea'];
+      const reportPalette = ['#198754', '#0d6efd', '#20c997', '#1f7a8c', '#38bdf8', '#4ade80', '#0b7285'];
+
+      const adminMain = document.getElementById('adminMain');
+      const manageTemplate = document.getElementById('adminManageRequestsTemplate');
+      const reportsTemplate = document.getElementById('adminReportsTemplate');
+      const navLinks = document.querySelectorAll('.sidebar [data-admin-target]');
+      const dashboardHTML = adminMain ? adminMain.innerHTML : '';
+      const PAGE_SIZE = 10;
+      let reportsCharts = { monthly: null, waste: null };
+
+      const debounce = (fn, delay = 200) => {
+        let timerId;
+        return (...args) => {
+          window.clearTimeout(timerId);
+          timerId = window.setTimeout(() => fn(...args), delay);
+        };
+      };
+
+      const activateTooltips = () => {
+        const triggers = document.querySelectorAll('[data-bs-toggle="tooltip"]');
+        if (!window.bootstrap || !window.bootstrap.Tooltip) {
+          return;
+        }
+        triggers.forEach((trigger) => {
+          window.bootstrap.Tooltip.getInstance(trigger)?.dispose();
+          new window.bootstrap.Tooltip(trigger);
+        });
+      };
+
+      const renderCharts = () => {
+        const categoryCanvas = document.getElementById('adminCategoryChart');
+        if (categoryCanvas && categoryData && Array.isArray(categoryData.labels) && categoryData.labels.length) {
+          new Chart(categoryCanvas, {
+            type: 'doughnut',
+            data: {
+              labels: categoryData.labels,
+              datasets: [{
+                data: categoryData.values,
+                backgroundColor: palette,
+                borderWidth: 0,
+              }],
+            },
+            options: {
+              plugins: {
+                legend: {
+                  position: 'bottom',
+                  labels: {
+                    color: '#334155',
+                    usePointStyle: true,
+                  },
+                },
+              },
+            },
+          });
+        }
+
+        const dailyCanvas = document.getElementById('adminDailyChart');
+        if (dailyCanvas && dailyData && Array.isArray(dailyData.labels) && dailyData.labels.length) {
+          new Chart(dailyCanvas, {
+            type: 'line',
+            data: {
+              labels: dailyData.labels,
+              datasets: [{
+                label: 'Requests',
+                data: dailyData.values,
+                borderColor: '#0d6efd',
+                backgroundColor: 'rgba(13, 110, 253, 0.12)',
+                fill: true,
+                tension: 0.35,
+                pointBackgroundColor: '#ffffff',
+                pointBorderColor: '#0d6efd',
+              }],
+            },
+            options: {
+              plugins: {
+                legend: {
+                  display: false,
+                },
+              },
+              scales: {
+                x: {
+                  ticks: {
+                    color: '#334155',
+                  },
+                  grid: {
+                    display: false,
+                  },
+                },
+                y: {
+                  ticks: {
+                    color: '#334155',
+                    stepSize: 1,
+                    precision: 0,
+                  },
+                  grid: {
+                    color: 'rgba(148, 163, 184, 0.22)',
+                  },
+                },
+              },
+            },
+          });
+        }
+      };
+
+      const resetReportsCharts = () => {
+        if (reportsCharts.monthly) {
+          reportsCharts.monthly.destroy();
+          reportsCharts.monthly = null;
+        }
+        if (reportsCharts.waste) {
+          reportsCharts.waste.destroy();
+          reportsCharts.waste = null;
+        }
+      };
+
+      const updateNavActive = (activeTarget) => {
+        navLinks.forEach((link) => {
+          const isActive = link.dataset.adminTarget === activeTarget;
+          link.classList.toggle('active', isActive);
+          if (isActive) {
+            link.setAttribute('aria-current', 'page');
+          } else {
+            link.removeAttribute('aria-current');
+          }
+        });
+      };
+
+      const bindManageInteractions = () => {
+        const searchInput = document.getElementById('adminManageSearch');
+        const statusFilter = document.getElementById('adminManageStatus');
+        const categoryFilter = document.getElementById('adminManageCategory');
+        const rows = Array.from(document.querySelectorAll('[data-admin-request-row]'));
+        const countLabel = document.getElementById('adminManageCount');
+        const emptyState = document.getElementById('adminManageEmpty');
+        const prevBtn = document.getElementById('adminManagePrev');
+        const nextBtn = document.getElementById('adminManageNext');
+
+        if (!rows.length) {
+          if (countLabel) {
+            countLabel.textContent = 'No requests to display.';
+          }
+          emptyState?.classList.remove('d-none');
+          prevBtn?.setAttribute('disabled', 'disabled');
+          nextBtn?.setAttribute('disabled', 'disabled');
+          return;
+        }
+
+        let filteredRows = rows;
+        let currentPage = 1;
+
+        const renderPage = () => {
+          const total = filteredRows.length;
+          const totalPages = total ? Math.ceil(total / PAGE_SIZE) : 1;
+          currentPage = Math.min(Math.max(currentPage, 1), totalPages);
+
+          rows.forEach((row) => row.classList.add('d-none'));
+
+          if (!total) {
+            emptyState?.classList.remove('d-none');
+            if (countLabel) {
+              countLabel.textContent = 'No requests to display.';
+            }
+            prevBtn?.setAttribute('disabled', 'disabled');
+            nextBtn?.setAttribute('disabled', 'disabled');
+            return;
+          }
+
+          const start = (currentPage - 1) * PAGE_SIZE;
+          const end = Math.min(start + PAGE_SIZE, total);
+          filteredRows.slice(start, end).forEach((row) => row.classList.remove('d-none'));
+
+          emptyState?.classList.add('d-none');
+          if (countLabel) {
+            countLabel.textContent = `Showing ${start + 1}-${end} of ${total} request${total === 1 ? '' : 's'}`;
+          }
+          if (prevBtn) {
+            prevBtn.disabled = currentPage === 1;
+          }
+          if (nextBtn) {
+            nextBtn.disabled = currentPage === totalPages;
+          }
+        };
+
+        const applyFilters = () => {
+          const query = (searchInput?.value || '').toLowerCase().trim();
+          const statusValue = (statusFilter?.value || '').toLowerCase();
+          const categoryValue = (categoryFilter?.value || '').toLowerCase();
+
+          filteredRows = rows.filter((row) => {
+            const rowStatus = (row.dataset.status || '').toLowerCase();
+            const rowCategory = (row.dataset.category || '').toLowerCase();
+            const searchBag = (row.dataset.search || '').toLowerCase();
+            const matchesSearch = query ? searchBag.includes(query) : true;
+            const matchesStatus = statusValue ? rowStatus === statusValue : true;
+            const matchesCategory = categoryValue ? rowCategory === categoryValue : true;
+            return matchesSearch && matchesStatus && matchesCategory;
+          });
+          currentPage = 1;
+          renderPage();
+        };
+
+        const onSearch = debounce(() => {
+          applyFilters();
+        }, 180);
+
+        searchInput?.addEventListener('input', onSearch);
+        statusFilter?.addEventListener('change', () => applyFilters());
+        categoryFilter?.addEventListener('change', () => applyFilters());
+
+        prevBtn?.addEventListener('click', () => {
+          if (currentPage > 1) {
+            currentPage -= 1;
+            renderPage();
+          }
+        });
+        nextBtn?.addEventListener('click', () => {
+          const total = filteredRows.length;
+          const totalPages = total ? Math.ceil(total / PAGE_SIZE) : 1;
+          if (currentPage < totalPages) {
+            currentPage += 1;
+            renderPage();
+          }
+        });
+
+        applyFilters();
+      };
+
+      const bindReportsInteractions = () => {
+        const requests = Array.isArray(reportsDataset.requests) ? reportsDataset.requests : [];
+        const filterForm = document.getElementById('adminReportFilters');
+        const startInput = document.getElementById('adminReportStart');
+        const endInput = document.getElementById('adminReportEnd');
+        const resetBtn = document.getElementById('adminReportReset');
+        const monthlyCanvas = document.getElementById('adminReportMonthlyChart');
+        const wasteCanvas = document.getElementById('adminReportWasteChart');
+        const topWasteEl = document.getElementById('adminReportTopWaste');
+        const totalVolumeEl = document.getElementById('adminReportTotalVolume');
+        const totalRequestsEl = document.getElementById('adminReportTotalRequests');
+        const rangeLabelEl = document.getElementById('adminReportRangeLabel');
+        const selectionCountEl = document.getElementById('adminReportSelectionCount');
+        const emptyState = document.getElementById('adminReportEmpty');
+        const exportLinks = document.querySelectorAll('[data-report-export]');
+
+        if (reportsOverview.top_waste_type && topWasteEl) {
+          topWasteEl.textContent = reportsOverview.top_waste_type;
+        }
+        if (reportsOverview.total_volume_display && totalVolumeEl) {
+          totalVolumeEl.textContent = reportsOverview.total_volume_display;
+        }
+        if (typeof reportsOverview.total_requests === 'number') {
+          const totalRequests = reportsOverview.total_requests;
+          if (totalRequestsEl) {
+            totalRequestsEl.textContent = totalRequests.toLocaleString();
+          }
+          if (selectionCountEl) {
+            selectionCountEl.textContent = `${totalRequests} request${totalRequests === 1 ? '' : 's'}`;
+          }
+        }
+
+        const normalizeDate = (value) => {
+          if (!value) {
+            return null;
+          }
+          const parsed = new Date(value);
+          return Number.isNaN(parsed.getTime()) ? null : parsed;
+        };
+
+        const formatDateLabel = (value) => {
+          const date = normalizeDate(value);
+          if (!date) {
+            return null;
+          }
+          return date.toLocaleDateString(undefined, {
+            month: 'short',
+            day: 'numeric',
+            year: 'numeric',
+          });
+        };
+
+        const buildRangeLabel = () => {
+          const startLabel = formatDateLabel(startInput?.value);
+          const endLabel = formatDateLabel(endInput?.value);
+          if (startLabel && endLabel) {
+            return `${startLabel} – ${endLabel}`;
+          }
+          if (startLabel) {
+            return `From ${startLabel}`;
+          }
+          if (endLabel) {
+            return `Up to ${endLabel}`;
+          }
+          return 'All time overview';
+        };
+
+        const filterRequests = () => {
+          const startDate = normalizeDate(startInput?.value);
+          const endDateRaw = normalizeDate(endInput?.value);
+          let endDate = null;
+          if (endDateRaw) {
+            endDate = new Date(endDateRaw);
+            endDate.setHours(23, 59, 59, 999);
+          }
+
+          return requests.filter((item) => {
+            if (!item.created_at) {
+              return true;
+            }
+            const created = normalizeDate(item.created_at);
+            if (!created) {
+              return true;
+            }
+            if (startDate && created < startDate) {
+              return false;
+            }
+            if (endDate && created > endDate) {
+              return false;
+            }
+            return true;
+          });
+        };
+
+        const aggregateRequests = (items) => {
+          const monthlyMap = new Map();
+          const wasteMap = new Map();
+          let totalKg = 0;
+          let totalBags = 0;
+
+          items.forEach((item) => {
+            const monthKey = item.month_key || 'unknown';
+            const monthLabel = item.month_label || 'Unknown';
+            if (!monthlyMap.has(monthKey)) {
+              monthlyMap.set(monthKey, { label: monthLabel, total: 0 });
+            }
+            monthlyMap.get(monthKey).total += 1;
+
+            const wasteLabel = item.waste_type_label || item.waste_type || 'Unknown';
+            wasteMap.set(wasteLabel, (wasteMap.get(wasteLabel) || 0) + 1);
+
+            const quantity = typeof item.quantity === 'number' ? item.quantity : null;
+            if (quantity !== null) {
+              if (item.quantity_unit === 'kg') {
+                totalKg += quantity;
+              } else if (item.quantity_unit === 'bags') {
+                totalBags += quantity;
+              }
+            }
+          });
+
+          const monthEntries = Array.from(monthlyMap.entries()).sort((a, b) => {
+            const [keyA] = a;
+            const [keyB] = b;
+            if (keyA === 'unknown' && keyB !== 'unknown') {
+              return 1;
+            }
+            if (keyB === 'unknown' && keyA !== 'unknown') {
+              return -1;
+            }
+            return keyA.localeCompare(keyB);
+          });
+          const monthlyLabels = monthEntries.map(([, value]) => value.label);
+          const monthlyValues = monthEntries.map(([, value]) => value.total);
+
+          const wasteEntries = Array.from(wasteMap.entries()).sort((entryA, entryB) => entryB[1] - entryA[1]);
+          const wasteLabels = wasteEntries.map((entry) => entry[0]);
+          const wasteValues = wasteEntries.map((entry) => entry[1]);
+
+          const formatNumber = (value, decimals = 1) => {
+            const safeNumber = Number(value || 0);
+            return safeNumber.toLocaleString(undefined, {
+              minimumFractionDigits: safeNumber >= 100 ? 0 : decimals,
+              maximumFractionDigits: decimals,
+            });
+          };
+
+          const mostCommonWaste = wasteEntries.length ? wasteEntries[0][0] : 'No data';
+          const volumeParts = [];
+          if (totalKg > 0) {
+            volumeParts.push(`${formatNumber(totalKg)} kg`);
+          }
+          if (totalBags > 0) {
+            volumeParts.push(`${formatNumber(totalBags, 0)} bags`);
+          }
+          const totalVolumeDisplay = volumeParts.length ? volumeParts.join(' · ') : 'No recorded volume';
+
+          return {
+            monthlyLabels,
+            monthlyValues,
+            wasteLabels,
+            wasteValues,
+            mostCommonWaste,
+            totalVolumeDisplay,
+            totalRequests: items.length,
+          };
+        };
+
+        const updateCharts = (aggregates) => {
+          if (monthlyCanvas) {
+            reportsCharts.monthly?.destroy();
+            reportsCharts.monthly = new Chart(monthlyCanvas, {
+              type: 'bar',
+              data: {
+                labels: aggregates.monthlyLabels,
+                datasets: [{
+                  label: 'Pickups',
+                  data: aggregates.monthlyValues,
+                  backgroundColor: reportPalette[0],
+                  borderRadius: 6,
+                  maxBarThickness: 40,
+                }],
+              },
+              options: {
+                plugins: {
+                  legend: {
+                    display: false,
+                  },
+                },
+                scales: {
+                  x: {
+                    ticks: {
+                      color: '#1f2937',
+                    },
+                    grid: {
+                      display: false,
+                    },
+                  },
+                  y: {
+                    ticks: {
+                      color: '#1f2937',
+                      precision: 0,
+                      stepSize: 1,
+                    },
+                    grid: {
+                      color: 'rgba(148, 163, 184, 0.2)',
+                    },
+                  },
+                },
+              },
+            });
+          }
+
+          if (wasteCanvas) {
+            reportsCharts.waste?.destroy();
+            const colors = aggregates.wasteLabels.map((_, index) => reportPalette[index % reportPalette.length]);
+            reportsCharts.waste = new Chart(wasteCanvas, {
+              type: 'doughnut',
+              data: {
+                labels: aggregates.wasteLabels,
+                datasets: [{
+                  data: aggregates.wasteValues,
+                  backgroundColor: colors,
+                  borderWidth: 0,
+                }],
+              },
+              options: {
+                plugins: {
+                  legend: {
+                    position: 'bottom',
+                    labels: {
+                      color: '#1f2937',
+                      usePointStyle: true,
+                    },
+                  },
+                },
+              },
+            });
+          }
+        };
+
+        const updateSummary = (aggregates) => {
+          if (topWasteEl) {
+            topWasteEl.textContent = aggregates.mostCommonWaste || 'No data';
+          }
+          if (totalVolumeEl) {
+            totalVolumeEl.textContent = aggregates.totalVolumeDisplay || 'No recorded volume';
+          }
+          if (totalRequestsEl) {
+            totalRequestsEl.textContent = aggregates.totalRequests.toLocaleString();
+          }
+          if (selectionCountEl) {
+            selectionCountEl.textContent = `${aggregates.totalRequests} request${aggregates.totalRequests === 1 ? '' : 's'}`;
+          }
+          if (rangeLabelEl) {
+            rangeLabelEl.textContent = buildRangeLabel();
+          }
+        };
+
+        const refreshReports = () => {
+          const filtered = filterRequests();
+          const aggregates = aggregateRequests(filtered);
+          updateCharts(aggregates);
+          updateSummary(aggregates);
+          if (emptyState) {
+            emptyState.classList.toggle('d-none', Boolean(filtered.length));
+          }
+        };
+
+        filterForm?.addEventListener('submit', (event) => {
+          event.preventDefault();
+          refreshReports();
+        });
+        resetBtn?.addEventListener('click', (event) => {
+          event.preventDefault();
+          if (startInput) {
+            startInput.value = '';
+          }
+          if (endInput) {
+            endInput.value = '';
+          }
+          refreshReports();
+        });
+
+        exportLinks.forEach((link) => {
+          link.addEventListener('click', () => {
+            const baseUrl = link.dataset.baseUrl || link.getAttribute('href') || '#';
+            const params = new URLSearchParams();
+            if (startInput?.value) {
+              params.set('start_date', startInput.value);
+            }
+            if (endInput?.value) {
+              params.set('end_date', endInput.value);
+            }
+            const href = params.toString() ? `${baseUrl}${baseUrl.includes('?') ? '&' : '?'}${params.toString()}` : baseUrl;
+            link.setAttribute('href', href);
+          });
+        });
+
+        refreshReports();
+      };
+
+      const renderDashboardView = () => {
+        if (!adminMain) {
+          return false;
+        }
+        adminMain.innerHTML = dashboardHTML;
+        renderCharts();
+        activateTooltips();
+        return true;
+      };
+
+      const renderManageRequestsView = () => {
+        if (!adminMain || !manageTemplate) {
+          return false;
+        }
+        adminMain.innerHTML = '';
+        adminMain.appendChild(manageTemplate.content.cloneNode(true));
+        bindManageInteractions();
+        activateTooltips();
+        return true;
+      };
+
+      const renderReportsView = () => {
+        if (!adminMain || !reportsTemplate) {
+          return false;
+        }
+        adminMain.innerHTML = '';
+        resetReportsCharts();
+        adminMain.appendChild(reportsTemplate.content.cloneNode(true));
+        bindReportsInteractions();
+        activateTooltips();
+        return true;
+      };
+
+      const switchView = (target) => {
+        if (!adminMain) {
+          return;
+        }
+        const viewTarget = ADMIN_VIEWS.has(target) ? target : 'dashboard';
+        const currentView = adminMain.dataset.adminView;
+        if (currentView === 'reports' && viewTarget !== 'reports') {
+          resetReportsCharts();
+        }
+        let rendered = false;
+        if (viewTarget === 'manage-requests') {
+          rendered = renderManageRequestsView();
+        } else if (viewTarget === 'reports') {
+          rendered = renderReportsView();
+        } else {
+          rendered = renderDashboardView();
+        }
+        if (rendered) {
+          adminMain.dataset.adminView = viewTarget;
+          updateNavActive(viewTarget);
+        }
+      };
+
+      const handleAdminTrigger = (event) => {
+        const trigger = event.target.closest('[data-admin-target]');
+        if (!trigger) {
+          return;
+        }
+        const targetView = trigger.dataset.adminTarget;
+        if (!ADMIN_VIEWS.has(targetView)) {
+          return;
+        }
+        event.preventDefault();
+        switchView(targetView);
+      };
+
+      const init = () => {
+        if (!adminMain) {
+          return;
+        }
+        document.addEventListener('click', handleAdminTrigger);
+        renderCharts();
+        activateTooltips();
+        updateNavActive(adminMain.dataset.adminView || 'dashboard');
+      };
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+{% endblock %}

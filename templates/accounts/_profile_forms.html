@@ -1,0 +1,147 @@
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="card shadow-sm border-0 h-100">
+      <div class="card-body text-center d-flex flex-column align-items-center gap-3">
+        {% if profile_form.instance.profile_picture %}
+          <img src="{{ profile_form.instance.profile_picture.url }}" alt="Profile picture" class="rounded-circle shadow" style="width: 152px; height: 152px; object-fit: cover;">
+        {% else %}
+          <div class="rounded-circle bg-primary-subtle text-primary d-flex align-items-center justify-content-center shadow" style="width: 152px; height: 152px; font-size: 2.5rem; font-weight: 600;">
+            {{ profile_form.instance.get_full_name|default:profile_form.instance.username|slice:":1"|upper }}
+          </div>
+        {% endif %}
+        <div>
+          <h5 class="mb-1">{{ profile_form.instance.get_full_name|default:profile_form.instance.username }}</h5>
+          <p class="text-muted mb-0 small">{{ profile_form.instance.email }}</p>
+        </div>
+        <div class="w-100">
+          <div class="border rounded-3 p-3 text-start bg-light-subtle">
+            <p class="mb-2 small text-uppercase text-muted">Account Details</p>
+            <p class="mb-1"><span class="text-muted">Role:</span> <strong class="text-capitalize">{{ profile_form.instance.get_role_display|default:profile_form.instance.role }}</strong></p>
+            {% if profile_form.instance.last_login %}
+              <p class="mb-1 text-muted small">Last login: {{ profile_form.instance.last_login|date:"M d, Y H:i" }}</p>
+            {% endif %}
+            <p class="mb-0 text-muted small">Member since {{ profile_form.instance.date_joined|date:"M d, Y" }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-8">
+    <div class="card shadow-sm border-0 mb-4">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <div>
+            <h5 class="mb-1">Profile Information</h5>
+            <p class="text-muted small mb-0">Update your basic details and profile photo.</p>
+          </div>
+        </div>
+        <form method="post" enctype="multipart/form-data" action="{{ profile_form_action }}" class="row g-3">
+          {% csrf_token %}
+          <input type="hidden" name="form_type" value="profile">
+          {{ profile_form.non_field_errors }}
+          <div class="col-md-6">
+            <label class="form-label" for="{{ profile_form.first_name.id_for_label }}">First name</label>
+            {{ profile_form.first_name }}
+            {{ profile_form.first_name.errors }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="{{ profile_form.last_name.id_for_label }}">Last name</label>
+            {{ profile_form.last_name }}
+            {{ profile_form.last_name.errors }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="{{ profile_form.email.id_for_label }}">Email</label>
+            {{ profile_form.email }}
+            {{ profile_form.email.errors }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="{{ profile_form.phone_number.id_for_label }}">Phone number</label>
+            {{ profile_form.phone_number }}
+            {{ profile_form.phone_number.errors }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="{{ profile_form.job_title.id_for_label }}">Job title</label>
+            {{ profile_form.job_title }}
+            {{ profile_form.job_title.errors }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="{{ profile_form.profile_picture.id_for_label }}">Profile picture</label>
+            {{ profile_form.profile_picture }}
+            {{ profile_form.profile_picture.errors }}
+            <small class="text-muted d-block mt-1">Recommended: square image up to 2MB.</small>
+          </div>
+          <div class="col-12">
+            <label class="form-label" for="{{ profile_form.bio.id_for_label }}">Bio</label>
+            {{ profile_form.bio }}
+            {{ profile_form.bio.errors }}
+          </div>
+          <div class="col-12 d-flex justify-content-end">
+            <button type="submit" class="btn btn-primary">Save profile</button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div class="card shadow-sm border-0 mb-4">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <div>
+            <h5 class="mb-1">Notification Preferences</h5>
+            <p class="text-muted small mb-0">Choose how you want to hear from us.</p>
+          </div>
+        </div>
+        <form method="post" action="{{ preferences_form_action }}" class="row g-3">
+          {% csrf_token %}
+          <input type="hidden" name="form_type" value="preferences">
+          {{ preferences_form.non_field_errors }}
+          <div class="col-12">
+            <div class="form-check form-switch">
+              {{ preferences_form.notify_email }}
+              <label class="form-check-label" for="{{ preferences_form.notify_email.id_for_label }}">{{ preferences_form.notify_email.label }}</label>
+              {{ preferences_form.notify_email.errors }}
+            </div>
+          </div>
+          <div class="col-12">
+            <div class="form-check form-switch">
+              {{ preferences_form.notify_sms }}
+              <label class="form-check-label" for="{{ preferences_form.notify_sms.id_for_label }}">{{ preferences_form.notify_sms.label }}</label>
+              {{ preferences_form.notify_sms.errors }}
+            </div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="{{ preferences_form.dashboard_theme.id_for_label }}">Dashboard theme</label>
+            {{ preferences_form.dashboard_theme }}
+            {{ preferences_form.dashboard_theme.errors }}
+          </div>
+          <div class="col-12 d-flex justify-content-end">
+            <button type="submit" class="btn btn-success">Save preferences</button>
+          </div>
+        </form>
+      </div>
+    </div>
+    {% if can_edit_role and role_form %}
+      <div class="card shadow-sm border-0">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+              <h5 class="mb-1">Role Management</h5>
+              <p class="text-muted small mb-0">Only administrators can update user roles.</p>
+            </div>
+          </div>
+          <form method="post" action="{{ role_form_action }}" class="row g-3">
+            {% csrf_token %}
+            <input type="hidden" name="form_type" value="role">
+            {{ role_form.non_field_errors }}
+            <div class="col-md-6">
+              <label class="form-label" for="{{ role_form.role.id_for_label }}">Role</label>
+              {{ role_form.role }}
+              {{ role_form.role.errors }}
+            </div>
+            <div class="col-12 d-flex justify-content-end">
+              <button type="submit" class="btn btn-outline-primary">Update role</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</div>

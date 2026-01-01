@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mt-4">
+  <h2>Schedule Request #{{ r.id }}</h2>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.scheduled_date.label_tag }}
+    {{ form.scheduled_date }}
+    <div class="mb-3 mt-2">
+      {{ form.status.label_tag }}
+      {{ form.status }}
+    </div>
+  <button class="btn btn-primary btn-primary-custom"><i class="fas fa-save icon-left"></i>Save</button>
+    <a href="{% url 'waste:admin_list' %}" class="btn btn-secondary btn-secondary-custom">Cancel</a>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+
+{% block content %}
+  <div class="container mt-3">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+      <div>
+        <h1 class="mb-1">Driver Dashboard</h1>
+        <p class="text-muted mb-0">Track your assigned pickups and stay on schedule.</p>
+      </div>
+  <a class="btn btn-success" href="{% url 'waste:notifications' %}"><i class="fas fa-clipboard-check me-2" aria-hidden="true"></i>View Assignments</a>
+    </div>
+
+    <div class="row g-3 mb-4">
+      <div class="col-md-4">
+        <div class="card h-100 shadow-sm border-0">
+          <div class="card-body">
+            <h6 class="text-muted text-uppercase small">Pending Assignments</h6>
+            <p class="display-6 fw-semibold mb-0">{{ pending_count }}</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card h-100 shadow-sm border-0">
+          <div class="card-body">
+            <h6 class="text-muted text-uppercase small">Scheduled Routes</h6>
+            <p class="display-6 fw-semibold mb-0">{{ scheduled_count }}</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card h-100 shadow-sm border-0">
+          <div class="card-body">
+            <h6 class="text-muted text-uppercase small">Completed Jobs</h6>
+            <p class="display-6 fw-semibold mb-0">{{ completed_count }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-xl-6">
+        <div class="card shadow-sm border-0 h-100">
+          <div class="card-header bg-white border-0 py-3">
+            <h5 class="mb-0">Upcoming Pickups</h5>
+          </div>
+          <div class="card-body">
+            {% if upcoming %}
+              <div class="list-group list-group-flush">
+                {% for request in upcoming %}
+                  <div class="list-group-item px-0 d-flex justify-content-between align-items-start">
+                    <div>
+                      <h6 class="mb-1">Request #{{ request.id }} — {% if request.category %}{{ request.category.name }}{% else %}General Waste{% endif %}</h6>
+                      <p class="mb-1 small text-muted">{{ request.location }}</p>
+                      <small class="text-muted">Scheduled: {{ request.scheduled_date|default:'TBD' }}</small>
+                    </div>
+                    <div class="d-flex flex-column align-items-end gap-2">
+                      <span class="badge bg-success rounded-pill">{{ request.get_status_display }}</span>
+                      <a class="btn btn-sm btn-outline-primary" href="{% url 'waste:driver_request_detail' request.id %}">Open</a>
+                    </div>
+                  </div>
+                {% endfor %}
+              </div>
+            {% else %}
+              <p class="text-muted mb-0">No upcoming pickups assigned yet.</p>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      <div class="col-xl-6">
+        <div class="card shadow-sm border-0 h-100">
+          <div class="card-header bg-white border-0 py-3">
+            <h5 class="mb-0">Recent Activity</h5>
+          </div>
+          <div class="card-body">
+            {% if recent_activity %}
+              <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                  <thead class="table-light">
+                    <tr>
+                      <th scope="col">Request</th>
+                      <th scope="col">Location</th>
+                      <th scope="col">Status</th>
+                      <th scope="col">Scheduled</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for request in recent_activity %}
+                      <tr>
+                        <td>#{{ request.id }}</td>
+                        <td>{{ request.location }}</td>
+                        <td>
+                          {% if request.status == 'completed' %}
+                            <span class="badge bg-success">Completed</span>
+                          {% elif request.status == 'scheduled' %}
+                            <span class="badge bg-info text-dark">Scheduled</span>
+                          {% else %}
+                            <span class="badge bg-warning text-dark">Pending</span>
+                          {% endif %}
+                        </td>
+                        <td>
+                          {% if request.scheduled_date %}
+                            {{ request.scheduled_date|date:"M d, Y" }}
+                          {% else %}
+                            {{ request.created_at|date:"M d, Y H:i" }}
+                          {% endif %}
+                          <div>
+                            <a class="btn btn-link btn-sm px-0" href="{% url 'waste:driver_request_detail' request.id %}">View details</a>
+                          </div>
+                        </td>
+                      </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            {% else %}
+              <p class="text-muted mb-0">You have no recent activity yet. Assignments will appear here.</p>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}
